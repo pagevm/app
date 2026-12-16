@@ -1,0 +1,137 @@
+[
+  {
+    "name": "portal-onitok-github",
+    "origin": "https://github.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://github.com/onitok-com",
+    "note": "Onitok / OQLLM | GitHub | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-mcp",
+    "origin": "https://registry.modelcontextprotocol.io",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://registry.modelcontextprotocol.io/",
+    "note": "Onitok / OQLLM | MCP Registry | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-openai",
+    "origin": "https://platform.openai.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://platform.openai.com/plugins",
+    "note": "Onitok / OQLLM | ChatGPT Directory | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-claude",
+    "origin": "https://claude.ai",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://claude.ai/directory/manage/new/plugin",
+    "note": "Onitok / OQLLM | Claude Directory | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-vscode",
+    "origin": "https://marketplace.visualstudio.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://marketplace.visualstudio.com/manage",
+    "note": "Onitok / OQLLM | Visual Studio Marketplace | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-eclipse",
+    "origin": "https://accounts.eclipse.org",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://accounts.eclipse.org/",
+    "note": "Onitok / OQLLM | Eclipse Foundation | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-openvsx",
+    "origin": "https://open-vsx.org",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://open-vsx.org/user-settings/tokens",
+    "note": "Onitok / OQLLM | Open VSX | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-jetbrains",
+    "origin": "https://plugins.jetbrains.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://plugins.jetbrains.com/plugin/add",
+    "note": "Onitok / OQLLM | JetBrains Marketplace | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-cursor",
+    "origin": "https://cursor.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://cursor.com/marketplace/publish",
+    "note": "Onitok / OQLLM | Cursor Marketplace | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-zapier",
+    "origin": "https://developer.zapier.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://developer.zapier.com/",
+    "note": "Onitok / OQLLM | Zapier Platform | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-make",
+    "origin": "https://www.make.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://www.make.com/en/login",
+    "note": "Onitok / OQLLM | Make Custom Apps | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-slack",
+    "origin": "https://api.slack.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://api.slack.com/apps",
+    "note": "Onitok / OQLLM | Slack Marketplace | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-n8n",
+    "origin": "https://creators.n8n.io",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://creators.n8n.io/nodes",
+    "note": "Onitok / OQLLM | n8n Creator Portal | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-npm",
+    "origin": "https://www.npmjs.com",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://www.npmjs.com/",
+    "note": "Onitok / OQLLM | npm | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  },
+  {
+    "name": "portal-onitok-pypi",
+    "origin": "https://pypi.org",
+    "credential_type": "custom",
+    "field": "url",
+    "value": "https://pypi.org/manage/projects/",
+    "note": "Onitok / OQLLM | PyPI | panel wydawcy | tylko URL",
+    "scope": "scope://onitok.com/onitok-com/marketplaces"
+  }
+]

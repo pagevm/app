@@ -1,0 +1,80 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-007",
+  "summary": "Map publisher accounts, updates and Lockerless origins for Onitok and OQLLM integrations",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-007/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ccf155b99d222508f0ac7232d6abcf4876ed6c98",
+    "targetBranch": "main",
+    "outcome": "Private publisher checklist and origin catalog",
+    "nonGoals": [
+      "No listing publication, account creation or repository visibility changes"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 22,
+    "budgets": {
+      "maxImplementationFiles": 5,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep public portal requirements and allowed origins in docs. Store account-specific results only in private operational evidence.",
+      "components": [
+        {
+          "name": "documentation",
+          "paths": [
+            "docs/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert catalog changes without modifying vault entries or external listings."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "git diff --cached --check",
+          "wellman check"
+        ],
+        "evidence": "Publisher requirements and sources in docs/SERVICE/MARKETPLACES.md and CSV."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "lockerless doctor --json",
+          "lockerless import --list-categories"
+        ],
+        "evidence": "Validated exact portal origins and private Lockerless counts in operational recovery."
+      }
+    ]
+  }
+}
