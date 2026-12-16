@@ -1,0 +1,92 @@
+{
+  "github": [
+    "P0",
+    "GitHub",
+    "https://github.com/onitok-com",
+    "Właściciel organizacji lub opiekun wydania"
+  ],
+  "mcp": [
+    "P0",
+    "MCP Registry",
+    "https://registry.modelcontextprotocol.io/",
+    "Kontrola domeny oqllm.com lub onitok.com albo przestrzeni GitHub"
+  ],
+  "openai": [
+    "P0",
+    "ChatGPT Directory",
+    "https://platform.openai.com/plugins",
+    "Zweryfikowana organizacja OpenAI i projekt. Owner lub Apps Management Write"
+  ],
+  "claude": [
+    "P0",
+    "Claude Directory",
+    "https://claude.ai/directory/manage/new/plugin",
+    "Konto dewelopera na płatnym planie Claude"
+  ],
+  "vscode": [
+    "P1",
+    "Visual Studio Marketplace",
+    "https://marketplace.visualstudio.com/manage",
+    "Konto Microsoft i prawo publikacji u wydawcy VS Code"
+  ],
+  "eclipse": [
+    "P1",
+    "Eclipse Foundation",
+    "https://accounts.eclipse.org/",
+    "Konto Eclipse powiązane z loginem GitHub"
+  ],
+  "openvsx": [
+    "P1",
+    "Open VSX",
+    "https://open-vsx.org/user-settings/tokens",
+    "Konto GitHub, Eclipse i prawo do namespace"
+  ],
+  "jetbrains": [
+    "P1",
+    "JetBrains Marketplace",
+    "https://plugins.jetbrains.com/plugin/add",
+    "JetBrains Account, Plugin Author z rolą Developer dla aktualizacji"
+  ],
+  "cursor": [
+    "P1",
+    "Cursor Marketplace",
+    "https://cursor.com/marketplace/publish",
+    "Konto Cursor z prawem reprezentowania wydawcy"
+  ],
+  "zapier": [
+    "P2",
+    "Zapier Platform",
+    "https://developer.zapier.com/",
+    "Konto zespołu z uprawnieniami do integracji i zgodą właściciela API"
+  ],
+  "make": [
+    "P2",
+    "Make Custom Apps",
+    "https://www.make.com/en/login",
+    "Konto Make z dostępem do edycji aplikacji organizacji"
+  ],
+  "slack": [
+    "P2",
+    "Slack Marketplace",
+    "https://api.slack.com/apps",
+    "Konto Slack i uprawnienia do aplikacji w testowym workspace"
+  ],
+  "n8n": [
+    "P2",
+    "n8n Creator Portal",
+    "https://creators.n8n.io/nodes",
+    "Konto twórcy n8n i opiekun paczki npm"
+  ],
+  "npm": [
+    "P2",
+    "npm",
+    "https://www.npmjs.com/",
+    "Opiekun paczki lub uprawnienia do publikacji w organizacji"
+  ],
+  "pypi": [
+    "P2",
+    "PyPI",
+    "https://pypi.org/manage/projects/",
+    "Owner projektu do konfiguracji Trusted Publisher"
+  ]
+}
