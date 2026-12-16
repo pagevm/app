@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Onitok Studio · Przewodnik</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="studio.css"></head>
+<body><header><div class="wrap"><a class="brand" href="./"><img src="icon.svg" width="35" height="35" alt="">onitok <b>studio</b></a>
+<nav><a href="./">Wróć do Studio</a><a href="https://download.onitok.com/">Katalog ↗</a></nav>
+<a href="onitok.pyz" class="button" download>↓ Desktop</a></div></header>
+<main class="wrap guide"><small>STUDIO / INSTRUKCJA</small><h1>Od pliku GGUF do własnego API</h1>
+<section><h2>1. Wypróbuj profil w karcie</h2>
+<p>Pobierz z <a href="https://download.onitok.com/">katalogu</a> plik SmolLM2 135M Instruct. W Studio wybierz „Otwórz GGUF”. Aplikacja używa wllama w WebAssembly na CPU. Obsługuje pojedynczy, zgodny GGUF v3 do 768 MiB. Wymaga WebAssembly SIMD i pamięci na wagi, ich skrót oraz obliczenia.</p>
+<p>Wpisz nazwę zaczynającą się od onitok-, instrukcję i temperaturę. Kliknij „Generuj”. Zapisany JSON zawiera parametry profilu i SHA-256. Po ponownym otwarciu strony wczytaj ten sam GGUF oraz profil. To konfiguracja modelu bazowego bez treningu wag. Dla wzorców ChatML Studio formatuje role. Dla innych modeli używa prostego uzupełniania tekstu. Całe wejście i odpowiedź muszą zmieścić się w 512 tokenach.</p>
+</section>
+<section id="desktop"><h2>2. Uruchom Desktop</h2>
+<p><a href="onitok.pyz" download>Pobierz Onitok Desktop dla Pythona</a> · <a href="SHA256SUMS.txt">SHA-256</a></p>
+<p>Potrzebujesz Pythona 3.10+ z Tkinter oraz lokalnej <a href="https://ollama.com/download">Ollama</a> dla modeli desktopowych. W systemie Linux pakiet Tkinter często ma nazwę python3-tk. Sprawdź najpierw instalację w terminalu, a potem uruchom pobraną aplikację.</p>
+<code>python3 -m tkinter
+python3 onitok.pyz</code>
+<p>W Windows użyj <code>py -3 onitok.pyz</code></p>
+<p>Wybierz zainstalowany model tekstowy. Kliknij „Utwórz wariant w Ollama”. Po potwierdzeniu aplikacja zapisze na komputerze nazwany model z instrukcją i temperaturą. Wybierz go na liście i sprawdź odpowiedź przed udostępnieniem. Nawet przy wyłączonej funkcji udostępniania możesz pracować lokalnie.</p>
+</section>
+<section id="sharing"><h2>3. Udostępnij jeden model</h2>
+<code>Klient → api.oqllm.com → TellMesh → agent urządzenia
+       → 127.0.0.1:17433 → Ollama lub otwarta karta</code>
+<p>Potrzebujesz własnego urządzenia sparowanego w <a href="https://tellmesh.com/login/">TellMesh</a>, agenta tellmesh-node z obsługą expose-llm i TELLMESH_LLM_API_KEY oraz konta <a href="https://user.oqllm.com/">OQLLM</a>. Wersja desktopowa nasłuchuje tylko na adresie zwrotnym. Nie otwieraj portu w routerze.</p>
+<ol>
+<li>Ustaw osobny losowy sekret TELLMESH_LLM_API_KEY dla Desktop i procesu agenta. Dozwolone jest 32–128 liter ASCII, cyfr, łączników i znaków podkreślenia. Dla powłoki bash możesz przygotować go w pamięci przed uruchomieniem obu procesów z tego samego środowiska.<code>export TELLMESH_LLM_API_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+python3 onitok.pyz &amp;</code>Jeśli agent działa jako usługa, ustaw ten sam sekret w jej chronionej konfiguracji. Nie uruchamiaj dwóch agentów na jednym identyfikatorze. Nie podawaj tego sekretu klientom API ani stronie WWW.</li>
+<li>W zakładce „Udostępnianie” włącz wybrany model albo połącz kartę. W drugim przypadku ustaw taki sam alias w obu aplikacjach, otwórz GGUF, wpisz jednorazowy kod z Desktop i zaakceptuj połączenie z lokalnym komputerem. Kod jest ważny 3 minuty. Zostaw kartę otwartą. Uśpiona karta może przestać odpowiadać. Niektóre przeglądarki blokują połączenia z lokalnym komputerem.</li>
+<li>Wykonaj kopię prywatnej konfiguracji agenta. Poniższe polecenie zmienia jego bieżący backend i procedury llm/*. Uruchom je tylko na swoim urządzeniu, po sprawdzeniu wcześniejszych zgód. <code>tellmesh-node expose-llm --backend http://127.0.0.1:17433 --api openai
+tellmesh-node llm-bridge models</code>Odśwież agenta. W OQLLM połącz konto TellMesh i zsynchronizuj urządzenie. Zweryfikuj alias na liście modeli. Desktop dopisuje do niego znacznik :latest, np. onitok-asystent:latest.</li>
+<li>W TellMesh zatwierdź wyłącznie żądaną operację na właściwym urządzeniu. Przykład dla urządzenia laptop-01 to <code>proc://device/laptop-01/llm/chat/v1</code>Sprawdź podmiot, zakres i ważność. Zgoda na procedurę może obejmować przyszłe modele obsługiwane przez tę samą procedurę. Przy zmianie modelu ponownie sprawdź aktywne zgody.</li>
+</ol>
+<p>Sesja trwa maksymalnie godzinę i obsługuje jedno żądanie naraz. Właściciel sekretu lokalnego agenta ma dostęp do adaptera z tego komputera. Żądania zewnętrzne przechodzą przez usługi OQLLM i TellMesh. Użytkownicy wysyłają treść do urządzenia, a odpowiedzi wracają tą samą drogą. Wagi pozostają lokalne. Nie umieszczaj poufnych danych w instrukcji.</p>
+</section>
+<section><h2>4. Wywołaj API po uzyskaniu dostępu</h2>
+<p>Użyj klucza API swojego konta OQLLM. Zastąp laptop-01 i onitok-asystent identyfikatorami widocznymi w Twoim katalogu. Nie wpisuj klucza bezpośrednio w polecenie.</p>
+<code>curl https://api.oqllm.com/v1/chat/completions \
+  -H "Authorization: Bearer $OQLLM_API_KEY" \
+  -H "X-TellMesh-Token: $TELLMESH_CLI_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"tellmesh/laptop-01/onitok-asystent:latest","messages":[{"role":"user","content":"Przywitaj się"}],"max_tokens":64,"stream":false}'</code>
+<p>Nagłówek X-TellMesh-Token przenosi token CLI TellMesh wywołującego. Możesz go pominąć, jeśli bramka ma skonfigurowane własne poświadczenie TellMesh. Używaj zaufanej bramki i przechowuj tokeny w menedżerze sekretów. W przypadku odmowy sprawdź odpowiedź bramki i oczekujące zgody właściciela. Inny użytkownik wymaga osobnego dostępu w OQLLM i uprawnień TellMesh. Sam adres modelu nie przyznaje uprawnień. Adapter obsługuje tekst bez strumieniowania, maksymalnie 128 tokenów odpowiedzi dla karty lub 512 dla Ollama.</p>
+<p>Wybierz „Zatrzymaj” w Desktop, aby wyłączyć lokalny dostęp. Następnie cofnij niepotrzebne zgody i udostępnienia. Przywróć poprzednią konfigurację agenta, jeśli z niej korzystasz.</p></section>
+</main></body></html>
