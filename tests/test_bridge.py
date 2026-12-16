@@ -13,6 +13,14 @@ from app.desktop import bridge
 class BridgeTests(unittest.TestCase):
     def setUp(self):
         self.key = secrets.token_urlsafe(32)
+        auth = patch.object(bridge, "Authority")
+        auth.start().return_value.configure_mock(
+            scope="scope://d/o/p",
+            service="service://d/o/p/onitok-test",
+            until=9999999999,
+            digest="b" * 64,
+        )
+        self.addCleanup(auth.stop)
         self.s = bridge.Session("onitok-test", self.key)
         self.body = {
             "model": "onitok-test:latest",
@@ -24,7 +32,13 @@ class BridgeTests(unittest.TestCase):
 
     def pair(self):
         status, body = self.s.browser(
-            "/tab/pair", self.s.code, {"model": "onitok-test"}
+            "/tab/pair",
+            self.s.code,
+            {
+                **self.s.binding,
+                "model": "onitok-test",
+                "sha256": self.s.authority.digest,
+            },
         )
         self.assertEqual(status, 200)
         return body["session"]
@@ -35,7 +49,16 @@ class BridgeTests(unittest.TestCase):
         )
         self.pair()
         self.assertEqual(
-            self.s.browser("/tab/pair", self.s.code, {"model": "onitok-test"})[0], 403
+            self.s.browser(
+                "/tab/pair",
+                self.s.code,
+                {
+                    **self.s.binding,
+                    "model": "onitok-test",
+                    "sha256": self.s.authority.digest,
+                },
+            )[0],
+            403,
         )
         self.assertEqual(self.s.browser("/tab/stop", self.key, {})[0], 403)
 
@@ -43,7 +66,16 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.s.chat(self.body)[0], 503)
         self.s.pair_until = 0
         self.assertEqual(
-            self.s.browser("/tab/pair", self.s.code, {"model": "onitok-test"})[0], 403
+            self.s.browser(
+                "/tab/pair",
+                self.s.code,
+                {
+                    **self.s.binding,
+                    "model": "onitok-test",
+                    "sha256": self.s.authority.digest,
+                },
+            )[0],
+            403,
         )
         self.s.until = 0
         self.assertEqual(self.s.browser("/tab/pair", self.s.code, {})[0], 410)
@@ -98,7 +130,14 @@ class BridgeTests(unittest.TestCase):
 
     def test_ollama_adapter(self):
         s = bridge.Session(self.s.alias, self.key, "local:latest")
-        with patch.object(bridge, "generate", return_value="answer") as generate:
+        with (
+            patch.object(bridge, "generate", return_value="answer") as generate,
+            patch.object(
+                bridge,
+                "ollama",
+                return_value={"models": [{"name": "local:latest", "digest": "b" * 64}]},
+            ),
+        ):
             self.assertEqual(s.chat(self.body | {"max_tokens": 1000})[0], 200)
             generate.assert_called_once_with("local:latest", "input", 512)
         s.close()
@@ -137,13 +176,23 @@ class BridgeTests(unittest.TestCase):
             request(
                 "/tab/pair",
                 pair | {"Origin": "https://other.invalid"},
-                {"model": self.s.alias},
+                {
+                    **self.s.binding,
+                    "model": self.s.alias,
+                    "sha256": self.s.authority.digest,
+                },
             )[0],
             403,
         )
         self.assertEqual(
             request(
-                "/tab/pair", pair | {"Origin": bridge.ORIGIN}, {"model": self.s.alias}
+                "/tab/pair",
+                pair | {"Origin": bridge.ORIGIN},
+                {
+                    **self.s.binding,
+                    "model": self.s.alias,
+                    "sha256": self.s.authority.digest,
+                },
             )[0],
             200,
         )

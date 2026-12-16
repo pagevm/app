@@ -7,6 +7,7 @@ import tkinter as tk
 import webbrowser
 from tkinter import messagebox, ttk
 
+from authority import LOCAL, address
 from bridge import NAME, ORIGIN, Session, create, generate, local, models, serve
 
 
@@ -15,7 +16,7 @@ class Studio:
         self.root = root
         self.server = None
         self.root.title("Onitok Studio · Desktop")
-        root.geometry("790x740")
+        root.geometry("810x815")
         root.minsize(674, 698)
         style = ttk.Style(root)
         style.theme_use("clam")
@@ -74,10 +75,21 @@ class Studio:
         self.base = tk.StringVar()
         self.status = tk.StringVar(value="Wybierz model lub otwórz udostępnianie.")
         self.device = tk.StringVar()
+        try:
+            self.scope = address(os.environ.get("ONITOK_SCOPE", LOCAL)).uri
+        except ValueError:
+            raise SystemExit("Niepoprawny ONITOK_SCOPE.") from None
+        self.starting = False
+        self.generation = 0
         self.temp = tk.DoubleVar(value=0.3)
         self.active = tk.StringVar(value="Udostępnianie wyłączone")
         self.code = tk.StringVar()
         self.path = tk.StringVar()
+        scope_label = tk.StringVar(value=self.scope)
+        self.scope_label = scope_label
+        ttk.Entry(frame, textvariable=scope_label, state="readonly").pack(
+            fill="x", before=self.tabs
+        )
         row = ttk.Frame(design)
         row.pack(fill="x")
         ttk.Label(row, text="Ollama").pack(side="left", padx=4)
@@ -111,7 +123,7 @@ class Studio:
         self.answer.pack(fill="both", expand=True, pady=6)
         self.label(
             share,
-            "1. Ustaw nazwę w zakładce modeli. Wybierz zainstalowany model albo otwórz kartę Studio z identycznym aliasem. Publikowany jest tylko jeden model, do 60 minut.",
+            "1. Ustaw ONITOK_SCOPE i ONITOK_POLICY w zaufanym środowisku. Wymagane są PersonAuth, zgoda TellMesh i zgodność modelu. Sesja trwa do 60 minut.",
         )
         row = ttk.Frame(share)
         row.pack(fill="x", pady=8)
@@ -136,9 +148,9 @@ class Studio:
         ttk.Entry(share, textvariable=cmd, state="readonly").pack(fill="x", pady=5)
         self.label(
             share,
-            "3. Odśwież agenta i synchronizację w OQLLM. Zatwierdź dostęp w TellMesh. Wpisz identyfikator urządzenia, aby zbudować nazwę modelu dla API.",
+            "3. Adres OQLLM wynika z urządzenia w polityce. Podgląd adresu nie nadaje uprawnień.",
         )
-        ttk.Entry(share, textvariable=self.device).pack(fill="x")
+        ttk.Entry(share, textvariable=self.device, state="readonly").pack(fill="x")
         ttk.Entry(share, textvariable=self.path, state="readonly").pack(
             fill="x", pady=5
         )
@@ -230,7 +242,7 @@ class Studio:
         self.job(lambda: generate(name, prompt, 256), update)
 
     def start(self, tab):
-        if self.server:
+        if self.server or self.starting:
             return self.status.set("Najpierw zatrzymaj poprzednią sesję.")
         model = None if tab else self.base.get()
         key = os.environ.get("TELLMESH_LLM_API_KEY", "")
@@ -245,23 +257,50 @@ class Studio:
             + " przez godzinę? Posiadacz klucza agenta będzie mógł wysyłać pytania. Sprawdź bieżące zgody TellMesh.",
         ):
             return
-        try:
-            if model is not None:
-                local(model)
-            session = Session(self.name.get(), key, model)
-            self.server = serve(session)
-        except (
-            ValueError,
-            KeyError,
-            TypeError,
-            OSError,
-            http.client.HTTPException,
-        ) as e:
+        alias = self.name.get()
+        generation = self.generation
+        self.starting = True
+        self.status.set("Sprawdzam PersonAuth, politykę modelu i zgodę TellMesh…")
+
+        def verify():
+            try:
+                if model is not None:
+                    local(model)
+                session = Session(alias, key, model)
+                if session.authority.scope != self.scope or (
+                    tab and "pair" not in session.authority.actions
+                ):
+                    raise ValueError()
+                if not session.authorized("chat"):
+                    raise ValueError()
+            except (
+                ValueError,
+                TypeError,
+                KeyError,
+                OSError,
+                http.client.HTTPException,
+            ):
+                session = None
+            self.root.after(0, self.activate, generation, session, tab)
+
+        threading.Thread(target=verify, daemon=True).start()
+
+    def activate(self, generation, session, tab):
+        if generation != self.generation:
+            if session:
+                session.close()
+            return
+        self.starting = False
+        if not session:
             return self.status.set(
-                str(e)
-                if type(e) == ValueError
-                else "Sprawdź model oraz dostępność portu 17433."
+                "Odmowa. Sprawdź ONITOK_POLICY, zgodność modelu, PersonAuth i zgodę TellMesh w przewodniku."
             )
+        try:
+            self.server = serve(session)
+        except OSError:
+            session.close()
+            return self.status.set("Port 17433 jest zajęty.")
+        self.device.set(session.authority.device)
         self.route()
         if tab:
             self.code.set(session.code)
@@ -280,6 +319,7 @@ class Studio:
         if (
             not s.active
             or time.monotonic() >= s.until
+            or time.time() >= s.authority.until
             or (
                 not s.model
                 and (
@@ -305,6 +345,9 @@ class Studio:
         self.root.after(1500, self.monitor)
 
     def stop(self):
+        self.generation += 1
+        self.starting = False
+        self.device.set("")
         if self.server:
             self.server.session.close()
             self.server.shutdown()

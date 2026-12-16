@@ -8,6 +8,11 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+if __package__:
+    from .authority import Authority
+else:
+    from authority import Authority
+
 ORIGIN = "https://app.onitok.com"
 PORT = 17433
 OLLAMA_PORT = 11434
@@ -101,6 +106,11 @@ class Session:
         ):
             raise ValueError("Wymagana nazwa onitok-… i klucz agenta (32–128 znaków).")
         self.alias, self.token, self.model = alias, token, model
+        self.authority = Authority(alias, model, token)
+        self.binding = {
+            "scope": self.authority.scope,
+            "service_ref": self.authority.service,
+        }
         self.model_id = alias + ":latest"
         self.code = secrets.token_urlsafe(24)
         self.until = time.monotonic() + 3600
@@ -119,10 +129,26 @@ class Session:
             self.job = None
             self.cv.notify_all()
 
+    def authorized(self, action):
+        if (
+            not self.authority.allow(action)
+            or not self.active
+            or time.monotonic() >= self.until
+        ):
+            return False
+        if self.model:
+            return any(
+                m["name"] == self.model
+                and m.get("digest", "").removeprefix("sha256:") == self.authority.digest
+                for m in ollama("tags")["models"]
+            )
+        return True
+
     def ready(self):
         return (
             self.active
             and time.monotonic() < self.until
+            and time.time() < self.authority.until
             and (
                 self.model is not None
                 or (self.session is not None and time.monotonic() - self.seen < 18)
@@ -130,6 +156,21 @@ class Session:
         )
 
     def browser(self, path, key, body):
+        if not self.active or time.monotonic() >= self.until or self.model is not None:
+            return 410, {}
+        if path == "/tab/pair" and (
+            self.session
+            or not secrets.compare_digest(key, self.code)
+            or time.monotonic() > self.pair_until
+            or body
+            != {
+                **self.binding,
+                "model": self.alias,
+                "sha256": self.authority.digest,
+            }
+            or not self.authorized("pair")
+        ):
+            return 403, {}
         with self.cv:
             if (
                 self.model is not None
@@ -143,28 +184,39 @@ class Session:
                     or time.monotonic() > self.pair_until
                     or not secrets.compare_digest(key, self.code)
                     or body.get("model") != self.alias
+                    or time.time() >= self.authority.until
                 ):
                     return 403, {}
                 self.session = secrets.token_urlsafe(32)
                 self.seen = time.monotonic()
-                return 200, {"session": self.session}
+                return 200, {"session": self.session, **self.binding}
             if not self.session or not secrets.compare_digest(key, self.session):
                 return 403, {}
             if path == "/tab/stop":
                 self.close()
                 return 200, {}
+            if time.time() >= self.authority.until:
+                self.close()
+                return 410, {}
             if path == "/tab/next":
                 self.seen = time.monotonic()
                 self.cv.wait_for(
                     lambda: not self.active or (self.job and not self.job.get("sent")),
                     timeout=6,
                 )
-                if not self.active or time.monotonic() >= self.until:
+                if (
+                    not self.active
+                    or time.monotonic() >= self.until
+                    or time.time() >= self.authority.until
+                ):
                     return 200, {"closed": True}
                 if not self.job or self.job.get("sent"):
                     return 200, {}
                 self.job["sent"] = True
-                return 200, {k: self.job[k] for k in ("id", "prompt", "limit")}
+                return 200, {
+                    **self.binding,
+                    **{k: self.job[k] for k in ("id", "prompt", "limit")},
+                }
             if path == "/tab/reply":
                 if (
                     not self.job
@@ -185,6 +237,11 @@ class Session:
             return 404, {}
 
     def chat(self, body):
+        # The local agent authenticates via the key dedicated to this pinned binding.
+        if any(k in body and body[k] != v for k, v in self.binding.items()) or any(
+            k in body for k in ("identity", "grant_id", "binding", "sub")
+        ):
+            return 403, {}
         if body.get("model") != self.model_id or body.get("stream", False) is not False:
             return 400, {}
         messages = body.get("messages")
@@ -213,10 +270,15 @@ class Session:
         try:
             if not self.ready():
                 return 503, {}
+            if not self.authorized("chat"):
+                self.close()
+                return 403, {}
             if self.model:
                 answer = generate(self.model, prompt, min(limit, 512))
             else:
                 with self.cv:
+                    if not self.ready():
+                        return 410, {}
                     self.job = {
                         "id": secrets.token_hex(16),
                         "prompt": prompt,
@@ -232,6 +294,9 @@ class Session:
                 return 410, {}
             if not answer:
                 return 503, {}
+            if not self.authorized("chat"):
+                self.close()
+                return 403, {}
             return 200, {
                 "id": "chatcmpl-" + secrets.token_hex(12),
                 "object": "chat.completion",
@@ -295,10 +360,17 @@ class Handler(BaseHTTPRequestHandler):
             if self.command == "GET" and self.path == "/v1/models":
                 if not s.ready():
                     return 503, {}
+                if not s.authorized("models"):
+                    return 403, {}
                 return 200, {
                     "object": "list",
                     "data": [
-                        {"id": s.model_id, "object": "model", "owned_by": "onitok"}
+                        {
+                            "id": s.model_id,
+                            "object": "model",
+                            "owned_by": "onitok",
+                            **s.binding,
+                        }
                     ],
                 }
         if self.command != "POST":

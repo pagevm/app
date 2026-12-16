@@ -17,6 +17,11 @@
 <div class="intro"><div><small>STUDIO / 01</small><h1>Stwórz własny wariant modelu</h1>
 <p>Dobierz instrukcję i temperaturę. Zapisz profil, przetestuj odpowiedzi i zdecyduj, czy chcesz go udostępnić.</p></div>
 <span class="flag">● WebAssembly · CPU</span></div>
+<section>
+<label for="scope">Zakres pracy · WellManifest</label>
+<div class="row"><input id="scope" value="scope://onitok.com/onitok/local" maxlength="327" autocomplete="off" spellcheck="false"><button id="apply">Zastosuj</button></div>
+<p class="hint">Aktywny zakres <strong id="activeScope">scope://onitok.com/onitok/local</strong>. Zmiana zamyka model i czyści profil. Sam adres nie przyznaje uprawnień.</p>
+</section>
 <div class="grid">
 <section class="editor"><h2><i>01</i> Profil modelu</h2>
 <div class="file"><div><strong id="model">Wybierz model bazowy</strong><small id="meta">GGUF v3 · do 768 MiB</small></div>
@@ -39,8 +44,8 @@
 <div id="result" aria-live="polite">Tutaj zobaczysz odpowiedź modelu.</div>
 </section>
 <section><h2><i>03</i> Udostępnianie <small id="mode">Wyłączone</small></h2>
-<p>Desktop łączy aktywną kartę z lokalnym agentem TellMesh. Po połączeniu uprawnieni użytkownicy mogą wykonywać zapytania. Nie umieszczaj sekretów w instrukcji.</p>
-<label for="code">Jednorazowy kod z aplikacji Desktop</label>
+<p>Desktop sprawdza tożsamość PersonAuth i zgodę TellMesh. Ustaw ten sam zakres i alias oraz otwórz właściwy GGUF. Nie wpisuj tu tokenów ani sekretów.</p>
+<label for="reference">Usługa w aktywnym zakresie</label><input id="reference" readonly><label for="code">Jednorazowy kod z aplikacji Desktop</label>
 <div class="row"><input id="code" type="password" maxlength="64" autocomplete="off" placeholder="Kod parowania"><button id="pair" disabled>Połącz kartę</button></div>
 <a class="hint" href="guide.html#sharing">Konfiguracja TellMesh i API OQLLM ↗</a>
 </section>

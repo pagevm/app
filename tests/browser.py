@@ -13,6 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app" / "desktop"))
 import bridge
+from test_scope import SCOPE, providers
 
 
 def run(site, model):
@@ -48,6 +49,12 @@ def run(site, model):
             page.set_viewport_size({"width": width, "height": 920})
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.context.set_offline(True)
+        page.fill("#scope", "scope://d/o/p/../u")
+        page.click("#apply")
+        expect(page.locator("#error")).to_contain_text("Użyj scope")
+        page.fill("#scope", SCOPE)
+        page.click("#apply")
+        expect(page.locator("#activeScope")).to_have_text(SCOPE)
         page.set_input_files("#file", model)
         page.locator("#run:enabled").wait_for()
         page.fill("#system", "")
@@ -57,6 +64,18 @@ def run(site, model):
             page.click("#save")
         saved = Path(save.value.path())
         profile = json.loads(saved.read_text())
+        assert profile["scope"] == SCOPE and profile["service_ref"].endswith(
+            "/ola/onitok-asystent"
+        )
+        page.set_input_files(
+            "#profile",
+            {
+                "name": "sibling.json",
+                "mimeType": "application/json",
+                "buffer": json.dumps(profile | {"scope": SCOPE + "x"}).encode(),
+            },
+        )
+        expect(page.locator("#error")).to_contain_text("Niezgodny zakres")
         page.fill("#alias", "onitok-other")
         page.set_input_files(
             "#profile",
@@ -73,40 +92,46 @@ def run(site, model):
         page.locator("#run:enabled").wait_for()
         assert page.inner_text("#result").strip() and page.is_hidden("#error")
         page.context.set_offline(False)
-        s = bridge.Session(profile["model"], secrets.token_urlsafe(32))
-        server = bridge.serve(s)
-        try:
-            page.fill("#code", s.code)
-            page.click("#pair")
-            expect(page.locator("#mode")).to_have_text("Karta aktywna")
-            with ThreadPoolExecutor(1) as pool:
-                reply = pool.submit(
-                    s.chat,
-                    {
-                        "model": s.model_id,
-                        "messages": [
-                            {"role": "user", "content": "The capital of France is"}
-                        ],
-                        "max_tokens": 16,
-                    },
-                )
-                while not reply.done():
-                    page.wait_for_timeout(100)
-                assert reply.result()[0] == 200
-            page.click("#pair")
-            deadline = time.monotonic() + 3
-            while s.active and time.monotonic() < deadline:
-                page.wait_for_timeout(80)
-            assert not s.active
-        finally:
-            s.close()
-            server.shutdown()
-            server.server_close()
-            browser.close()
-        assert not errors, errors
-        print(
-            "Studio OK: 3 widths, offline inference, profile integrity, browser relay, stop"
-        )
+        key = secrets.token_urlsafe(32)
+        with providers(key, profile["model"], profile["sha256"]):
+            relay(page, errors, browser, profile, key)
+
+
+def relay(page, errors, browser, profile, key):
+    s = bridge.Session(profile["model"], key)
+    server = bridge.serve(s)
+    try:
+        page.fill("#code", s.code)
+        page.click("#pair")
+        expect(page.locator("#mode")).to_have_text("Karta aktywna")
+        with ThreadPoolExecutor(1) as pool:
+            reply = pool.submit(
+                s.chat,
+                {
+                    "model": s.model_id,
+                    "messages": [
+                        {"role": "user", "content": "The capital of France is"}
+                    ],
+                    "max_tokens": 16,
+                },
+            )
+            while not reply.done():
+                page.wait_for_timeout(100)
+            assert reply.result()[0] == 200
+        page.click("#pair")
+        deadline = time.monotonic() + 3
+        while s.active and time.monotonic() < deadline:
+            page.wait_for_timeout(80)
+        assert not s.active
+    finally:
+        s.close()
+        server.shutdown()
+        server.server_close()
+        browser.close()
+    assert not errors, errors
+    print(
+        "Studio OK: 3 widths, offline inference, profile integrity, browser relay, stop"
+    )
 
 
 if __name__ == "__main__":
