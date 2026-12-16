@@ -23,6 +23,9 @@ function provider(string $action, array $fields): array
     return $action === 'revoke' ? [] : json_decode($body, true, 16, JSON_THROW_ON_ERROR);
 }
 
+final class LoginExpired extends RuntimeException {}
+final class LoginDeclined extends RuntimeException {}
+
 function beginLogin(): string
 {
     $verifier = bin2hex(random_bytes(32));
@@ -51,11 +54,21 @@ function principal(callable $request, string $token, string $subject): string
 function finishLogin(callable $request, array $query): void
 {
     $pending = $_SESSION['pending'] ?? null;
-    unset($_SESSION['pending']);
-    if (!$pending || $pending[2] <= time() || isset($query['error'])
-        || !hash_equals($pending[0], $query['state'] ?? '') || ($query['iss'] ?? '') !== ISSUER
-        || !preg_match('/^pa_code_[a-f0-9]{48}$/D', $query['code'] ?? '')) {
+    // A callback from an older tab must not invalidate the current login.
+    if (!$pending || ($query['iss'] ?? '') !== ISSUER || !is_string($query['state'] ?? null)
+        || !hash_equals($pending[0], $query['state'])) {
         throw new RuntimeException();
+    }
+    unset($_SESSION['pending']);
+    if (($query['error'] ?? '') === 'access_denied' && !isset($query['code'])) {
+        throw new LoginDeclined();
+    }
+    if (isset($query['error']) || !is_string($query['code'] ?? null)
+        || !preg_match('/^pa_code_[a-f0-9]{48}$/D', $query['code'])) {
+        throw new RuntimeException();
+    }
+    if ($pending[2] <= time()) {
+        throw new LoginExpired();
     }
     $result = $request('token', [
         'client_id' => CLIENT, 'redirect_uri' => CALLBACK, 'grant_type' => 'authorization_code',

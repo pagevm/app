@@ -40,8 +40,19 @@ def preview(page, url):
 
 def signed_in(page, url):
     (out / "personauth.enabled").touch()
+    (out / "deny-once").touch()
     page.goto(url)
     page.get_by_text("Zaloguj przez PersonAuth").click()
+    page.get_by_text("Odmówiono zgody", exact=False).wait_for()
+    assert page.url == url and not page.get_by_text("Ponów logowanie").count()
+    (out / "expire-once").touch()
+    page.get_by_text("Zaloguj przez PersonAuth").click()
+    page.get_by_text("Minęło 5 minut", exact=False).wait_for()
+    assert page.url == url and not page.get_by_text("Wyloguj").count()
+    with sqlite3.connect(out / "provider.db") as db:
+        assert db.execute("SELECT COUNT(*) FROM access_tokens").fetchone()[0] == 0
+    page.get_by_text("Ponów logowanie").click()
+    print("OK consent refusal, clean return, expiry without token exchange and explicit retry")
     page.wait_for_selector("input[name=project]")
     assert "pa_at_" not in page.content() and "test@example.invalid" not in page.content()
     page.fill("[name=project]", "demo")

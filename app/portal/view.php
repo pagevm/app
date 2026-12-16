@@ -35,11 +35,22 @@ function outputRow(string $title, string $value): void { ?>
 <?php if ($account): ?>
 <form method="post"><?php fields('logout', $csrf) ?><button>Wyloguj</button></form>
 <?php elseif ($enabled): ?>
+<?php if ($notice !== 'expired'): ?>
 <form method="post"><?php fields('login', $csrf) ?><button class="primary">Zaloguj przez PersonAuth</button></form>
+<?php endif ?>
 <?php else: ?><span class="tag">Tryb lokalny</span><?php endif ?>
 </div></header>
 <main class="wrap">
 <?php if (!$account): ?>
+<?php if ($enabled && $notice === 'expired'): ?>
+<aside role="alert">
+<strong>Minęło 5 minut na powrót do Onitok</strong>
+<p>Rozpocznij nową próbę. Jeśli sesja PersonAuth jest aktywna, kolejny kod może nie być potrzebny.</p>
+<form method="post" action="/"><?php fields('login', $csrf) ?><button class="primary">Ponów logowanie</button></form>
+</aside>
+<?php elseif ($enabled && $notice === 'declined'): ?>
+<aside role="status">Odmówiono zgody na logowanie. Możesz dalej korzystać z trybu lokalnego.</aside>
+<?php endif ?>
 <div class="hero">
 <div><small>Panel modeli</small>
 <h1>Przygotuj adres<br>swojego modelu<span>.</span></h1>

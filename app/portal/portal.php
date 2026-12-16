@@ -75,12 +75,18 @@ function portal(string $folder, callable $request, bool $callback): void
         if ($callback) {
             try {
                 finishLogin($request, $_GET);
+            } catch (LoginExpired) {
+                $_SESSION['login_notice'] = 'expired';
+            } catch (LoginDeclined) {
+                $_SESSION['login_notice'] = 'declined';
             } catch (Throwable) {
                 stopRequest(403, 'Nie udało się potwierdzić logowania. Rozpocznij je od nowa.');
             }
             redirect();
         }
         $account = null;
+        $notice = $_SESSION['login_notice'] ?? null;
+        unset($_SESSION['login_notice']);
         if (!isset($_SESSION['token'])) {
             if ($action === 'login') {
                 redirect(beginLogin());
