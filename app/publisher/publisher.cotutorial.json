@@ -1,0 +1,27 @@
+{
+  "schema": "cotutorial.tutorial/v1",
+  "id": "onitok-publisher-access",
+  "title": "Onitok i OQLLM · dostępy wydawcy",
+  "summary": "Lokalny przegląd metadanych, lista portali i potwierdzenie przez właściciela.",
+  "steps": [
+    {
+      "id": "check",
+      "title": "Sprawdź Lockerless i otwórz raport w Firefoksie",
+      "description": "Program zapisuje tylko klasy dostępu i otwiera ustalone strony.",
+      "actor": "machine",
+      "kind": "write",
+      "command": "python3 app/publisher/access.py open",
+      "depends_on": []
+    },
+    {
+      "id": "owner",
+      "actor": "human",
+      "kind": "manual",
+      "title": "Potwierdź konto i rolę wydawcy",
+      "description": "Wybierz panel z raportu, zaloguj się w Firefoksie i potwierdź rolę. Uzupełnij wyłącznie brakujący wpis w Lockerless. Kod wpisz u dostawcy. Nie przesyłaj haseł ani kodów do CoTutorial.",
+      "depends_on": ["check"],
+      "boundary_code": "OWNER_SIGN_IN",
+      "bang_links": ["https://lockerless.com/?tab=add", "https://set.personauth.com/"]
+    }
+  ]
+}
