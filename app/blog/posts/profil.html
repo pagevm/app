@@ -1,0 +1,12 @@
+<p>Załóżmy, że chcesz jednym kliknięciem wracać do asystenta, który objaśnia pojęcia krótkimi zdaniami. W Studio możesz zapisać ustawienia i przy kolejnym uruchomieniu sprawdzić, czy używasz tych samych wag.</p>
+<h2>Ustaw pierwszą wersję</h2>
+<p>Otwórz <a href="https://app.onitok.com/">Studio</a> i wskaż lokalny plik GGUF. W polu „Nazwa w API” wpisz <code>onitok-nauczyciel</code>. W instrukcji systemowej podaj jedną regułę, którą łatwo sprawdzić.</p>
+<pre>Wyjaśniaj po polsku. Użyj dwóch zdań i jednego przykładu.</pre>
+<figure><a href="studio.png"><img src="studio.png" alt="Studio w przeglądarce z polami nazwy, instrukcji i temperatury oraz panelem próby lokalnej."></a><figcaption>Po lewej konfiguracja profilu. Po prawej można sprawdzić wynik przed włączeniem udostępniania.</figcaption></figure>
+<h2>Zachowaj punkt odniesienia</h2>
+<ol><li>Ustaw temperaturę na 0 i zapytaj „Czym jest pamięć podręczna?”. Zapisz odpowiedź. Sprawdź liczbę zdań i obecność przykładu.</li>
+<li>Wybierz „Zapisz profil”. Zachowaj pobrany JSON obok pliku modelu. JSON zawiera instrukcję, ustawienia i skrót SHA-256, więc przed udostępnieniem przeczytaj jego treść.</li>
+<li>Otwórz ponownie ten sam GGUF i użyj „Wczytaj profil”. Porównaj ustawienia i zadaj to samo pytanie.</li></ol>
+<h2>Czy krócej znaczy lepiej?</h2>
+<p>Zmień tylko instrukcję na „Podaj definicję w jednym zdaniu”. Powtórz oba warianty na pięciu pojęciach. Policz, ile razy model dotrzymał limitu i ile definicji było poprawnych. Krótka odpowiedź może zgubić istotny szczegół.</p>
+<p>Zmiana instrukcji wpływa na kontekst generowania. Profil nie zawiera wytrenowanych wag. Do odtworzenia próby potrzebujesz oryginalnego GGUF. Identyczny skrót potwierdza zgodność pliku, ale różne silniki mogą generować różne odpowiedzi.</p>

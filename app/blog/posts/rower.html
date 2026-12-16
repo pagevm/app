@@ -1,0 +1,20 @@
+<p>Wymyślmy prywatną wypożyczalnię. Każdy rower ma w niej krótki kod. Klient pyta o fioletowy, a katalog z numerami leży na naszym dysku. Jak przekazać modelowi tę jedną informację?</p>
+<p>W Onitok Lab uruchomiliśmy SmolLM2 135M Instruct dwa razy. Za pierwszym razem model zakończył generowanie bez tekstu. Za drugim otrzymał zdanie z notatki i odpowiedział <strong>R-17</strong>. Poniżej widać oba przebiegi.</p>
+<figure><a href="rag.png"><img src="rag.png" alt="Porównanie prób w Lab. A bez tekstu, B z wynikiem R-17 i odszukanym zdaniem." width="880" height="432"></a>
+<figcaption>Ten sam plik GGUF, temperatura 0, limit 32 tokenów. Kliknij obraz, aby zobaczyć szczegóły.</figcaption></figure>
+<h2>Powtórz próbę na swoim komputerze</h2>
+<ol>
+<li>W <a href="https://download.onitok.com/">katalogu</a> wybierz SmolLM2 135M Instruct i „Otwórz w Lab”. Potwierdź pobranie. Pozostań przy CPU i WebAssembly.</li>
+<li>Ustaw temperaturę na 0 i limit na 32. Otwórz „Źródła RAG”, wybierz „Przykład” i wyłącz RAG. Sprawdź treść pytania w polu wejściowym.</li>
+</ol>
+<pre lang="en">What is the code of the purple bicycle?</pre>
+<ol start="3"><li>Kliknij „Generuj”. Zachowaj pierwszą próbę, nawet jeśli odpowiedź jest pusta.</li>
+<li>Włącz RAG. Przed kolejnym uruchomieniem rozwiń podgląd wybranego fragmentu. W naszym teście znalazło się tam zdanie poniżej.</li></ol>
+<pre lang="en">The purple bicycle has the code R-17.</pre>
+<ol start="5"><li>Ponów generowanie i wybierz „Porównaj próby”. Sprawdź osobno znaleziony fragment oraz odpowiedź modelu.</li></ol>
+<h2>Na czym polega RAG?</h2>
+<p>Lab dzieli notatki na fragmenty i używa algorytmu BM25 do oceny dopasowania słów do pytania. Następnie dołącza wybrany fragment do instrukcji wysyłanej do modelu. To przykład generowania wspomaganego wyszukiwaniem, czyli RAG. Wagi modelu pozostają bez zmian.</p>
+<p>Na zrzucie widać też wartość BM25 równą 1,99. Służy do porównywania trafień dla danego zapytania. Nie wyraża prawdopodobieństwa poprawnej odpowiedzi.</p>
+<h2>Zmień jedną rzecz</h2>
+<p>Zamień w źródle <code>R-17</code> na <code>K-42</code> i zadaj dokładnie to samo pytanie. Jeśli w podglądzie nadal widzisz stary kod, sprawdź zapis notatki i wybór fragmentu. Jeżeli podgląd zawiera nowy kod, a model podaje stary, przyjrzyj się generowaniu.</p>
+<p>To pojedynczy przykład. Włączenie RAG zmieniło również szablon pytania. Żeby zbadać wpływ samej treści, porównaj dwa różne kody przy włączonym RAG i tych samych ustawieniach.</p>

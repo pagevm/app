@@ -1,0 +1,18 @@
+<p>Chcesz wywołać z innego urządzenia model, który działa na Twoim komputerze. Zacznij od lokalnej odpowiedzi. Potem sprawdź, jaki model widzi agent, i dopiero wtedy przyznaj dostęp do wybranej operacji.</p>
+<h2>Wariant w Ollama</h2>
+<p>Onitok Desktop wymaga Pythona 3.10 lub nowszego, Tkinter i lokalnej Ollamy do obsługi modeli desktopowych. <a href="https://app.onitok.com/guide.html#desktop">Pobierz paczkę i sprawdź jej SHA-256</a>. Z listy wybierz zainstalowany model tekstowy. Nadaj wariantowi wolną nazwę i wybierz „Utwórz wariant w Ollama”.</p>
+<figure><a href="desktop.png"><img src="desktop.png" alt="Okno Desktop z lokalnym modelem onitok-asystent:latest i zakładką Udostępnianie."></a><figcaption>Widok Desktop z testu w systemie Linux. Wariant ma własną nazwę i ustawienia.</figcaption></figure>
+<h2>Droga jednego żądania</h2>
+<pre>Klient → API OQLLM → TellMesh
+       → agent na Twoim urządzeniu
+       → adapter Desktop → Ollama lub karta</pre>
+<p>W zakładce „Udostępnianie” wybierasz jeden model. Adapter przyjmuje żądania na adresie zwrotnym komputera. Sesja obsługuje jedno zapytanie naraz i trwa do godziny. Nie otwieraj portu adaptera w routerze.</p>
+<p>Przed zmianą ustawień agenta sprawdź istniejące uprawnienia i zachowaj kopię jego konfiguracji. <a href="https://app.onitok.com/guide.html#sharing">Instrukcja integracji</a> prowadzi przez ustawienie sekretu, konfigurację agenta, synchronizację katalogu i zgodę TellMesh. Sekret lokalnego agenta pozostaje na komputerze.</p>
+<h2>Jaki identyfikator wysłać?</h2>
+<p>W teście katalog wykrył wariant dopiero po dopisaniu znacznika <code>:latest</code>. Zawsze kopiuj pełną nazwę ze swojego katalogu. Przykładowe wywołanie używa następujących pól.</p>
+<pre>POST https://api.oqllm.com/v1/chat/completions
+model = tellmesh/laptop-01/onitok-asystent:latest
+stream = false</pre>
+<p>W próbie z lokalną bramką i symulowaną zgodą przed jej nadaniem otrzymaliśmy HTTP 403. Po zgodzie odpowiedziały zarówno Ollama, jak i otwarta karta z GGUF. Był to test integracyjny. Dostęp do rzeczywistego urządzenia wymaga osobnego zatwierdzenia przez właściciela.</p>
+<h2>Kiedy wybrać kartę?</h2>
+<p>Do krótkiego pokazu połącz kartę jednorazowym kodem Desktop. Pozostaw ją aktywną. Dłuższy eksperyment wygodniej poprowadzić w Ollama, bo uśpienie karty może przerwać dostęp. Po pokazie zatrzymaj sesję w Desktop i cofnij zbędne uprawnienia w TellMesh.</p>
