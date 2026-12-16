@@ -1,0 +1,196 @@
+"""Generate the standalone Onitok blog using only the Python standard library."""
+
+import argparse
+import re
+from dataclasses import dataclass
+from datetime import date, datetime
+from email.utils import format_datetime
+from html import escape
+from pathlib import Path
+from shutil import copyfile
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parent
+SITE = "https://blog.onitok.com/"
+DESCRIPTION = "Polskie poradniki i eksperymenty z lokalnymi modelami językowymi. Od pierwszego GGUF po RAG i udostępnianie przez TellMesh."
+
+
+@dataclass(frozen=True)
+class Post:
+    slug: str
+    cover: str
+    topic: str
+    title: str
+    summary: str
+    screenshot: str
+    published: str
+    action: str
+    url: str
+
+    @property
+    def path(self):
+        return self.slug + ".html"
+
+    @property
+    def body(self):
+        return (ROOT / "posts" / (self.cover + ".html")).read_text(encoding="utf-8")
+
+    @property
+    def meta(self):
+        stamp = date.fromisoformat(self.published).strftime("%d.%m.%Y")
+        words = len(re.sub("<[^>]+>", "", self.body).split())
+        return f'<div class="meta"><span>{escape(self.topic)}</span><time datetime="{self.published}">{stamp}</time> · {1 + words // 180} min czytania</div>'
+
+
+POSTS = [
+    Post(
+        "rag-fioletowy-rower",
+        "rower",
+        "Eksperyment",
+        "Skąd model zna kod fioletowego roweru?",
+        "Dwie próby, ten sam model i jedno zdanie z notatki. Sprawdź w Onitok Lab, jak RAG zmienia odpowiedź małego modelu.",
+        "rag.png",
+        "2026-12-16",
+        "Powtórz próbę w Lab",
+        "https://lab.onitok.com/",
+    ),
+    Post(
+        "pierwszy-gguf",
+        "plik",
+        "Pierwsze kroki",
+        "Pierwszy model GGUF w przeglądarce",
+        "Wybierz plik, sprawdź jego pochodzenie i uruchom SmolLM2 na CPU.",
+        "katalog.png",
+        "2026-12-16",
+        "Wybierz model",
+        "https://download.onitok.com/",
+    ),
+    Post(
+        "profil-w-studio",
+        "profil",
+        "Studio",
+        "Jak zapisać własny wariant modelu?",
+        "Zmień instrukcję, porównaj odpowiedzi i zachowaj ustawienia w pliku JSON.",
+        "studio.png",
+        "2026-12-16",
+        "Utwórz profil",
+        "https://app.onitok.com/",
+    ),
+    Post(
+        "model-przez-tellmesh",
+        "most",
+        "Integracje",
+        "Z komputera do API przez TellMesh",
+        "Prześledź drogę żądania z OQLLM do modelu w Ollama lub otwartej karcie.",
+        "desktop.png",
+        "2026-12-16",
+        "Sprawdź konfigurację",
+        "https://app.onitok.com/guide.html#sharing",
+    ),
+]
+
+LOGO = '<a class="brand" href="./" aria-label="Onitok Blog"><img src="icon.svg" width="36" height="36" alt="">onitok <span>blog</span></a>'
+RSS = '<a class="rss" href="rss.xml"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="13" r="2"/><path d="M1 7a8 8 0 0 1 8 8M1 2a13 13 0 0 1 13 13" fill="none" stroke="currentColor" stroke-width="2"/></svg>RSS</a>'
+
+
+def page(body, post=None):
+    title = escape(
+        post.title + " · Onitok Blog"
+        if post
+        else "Onitok Blog · Lokalne modele językowe w praktyce"
+    )
+    desc = escape(post.summary if post else DESCRIPTION)
+    url = SITE + (post.path if post else "")
+    return f"""<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc}"><meta name="referrer" content="no-referrer">
+<link rel="canonical" href="{url}"><link rel="alternate" type="application/rss+xml" title="Onitok Blog" href="{SITE}rss.xml">
+<meta property="og:url" content="{url}"><meta property="og:locale" content="pl_PL"><meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}"><meta property="og:type" content="{"article" if post else "website"}">
+<meta property="og:image" content="{SITE}{post.screenshot if post else POSTS[0].screenshot}">
+<link rel="stylesheet" href="blog.css"><link rel="icon" href="icon.svg"></head>
+<body><a class="skip" href="#tresc">Przejdź do treści</a>
+<header><div class="wrap bar">{LOGO}<nav aria-label="Główna">
+<a href="./#wpisy">Artykuły</a><a href="https://lab.onitok.com/">Lab ↗</a>
+<a href="https://download.onitok.com/">Katalog ↗</a>{RSS}</nav>
+<a class="button" href="https://app.onitok.com/">Otwórz Studio ↗</a></div></header>
+<main id="tresc" class="wrap">{body}</main>
+<footer><div class="wrap bar">{LOGO}<a href="https://app.onitok.com/guide.html">Instrukcja Studio ↗</a>
+<a href="https://lab.onitok.com/">Onitok Lab ↗</a>{RSS}</div></footer></body></html>"""
+
+
+def cover(post):
+    return f'<img class="cover" src="{post.cover}.svg" alt="">'
+
+
+def home():
+    first = POSTS[0]
+    cards = "".join(
+        f"""<a class="card" href="{p.path}">{cover(p)}{p.meta}
+    <h3>{escape(p.title)} <span aria-hidden="true">↗</span></h3><p>{escape(p.summary)}</p></a>"""
+        for p in POSTS[1:]
+    )
+    return page(f"""<a class="lead" href="{first.path}"><div>{first.meta}
+    <h1>{escape(first.title)}</h1><p>{escape(first.summary)}</p>
+    <strong class="read">Czytaj artykuł <span aria-hidden="true">→</span></strong></div>{cover(first)}</a>
+    <section id="wpisy"><h2>Więcej artykułów</h2><div class="grid">{cards}</div></section>""")
+
+
+def article(post, following):
+    return page(
+        f"""<article><a class="back" href="./">← Wszystkie wpisy</a>
+    {post.meta}<h1>{escape(post.title)}</h1>
+    <div class="text">{post.body}</div><a class="button" href="{post.url}">{escape(post.action)} ↗</a>
+    <aside><div>Następny artykuł</div><a href="{following.path}">{escape(following.title)} →</a></aside></article>""",
+        post,
+    )
+
+
+def build(dest):
+    dest.mkdir(parents=True, exist_ok=False)
+
+    def put(filename, text):
+        (dest / filename).write_text(text, encoding="utf-8")
+
+    copyfile(ROOT.parent / "web/icon.svg", dest / "icon.svg")
+    copyfile(ROOT / "blog.css", dest / "blog.css")
+    put("index.html", home())
+    put("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = SITE
+    rss = ET.Element("rss", version="2.0")
+    channel = ET.SubElement(rss, "channel")
+    for field, text in [
+        ("title", "Onitok Blog"),
+        ("link", SITE),
+        ("description", DESCRIPTION),
+        ("language", "pl"),
+    ]:
+        ET.SubElement(channel, field).text = text
+    for i, post in enumerate(POSTS):
+        for name in (post.cover + ".svg", post.screenshot):
+            copyfile(ROOT / "images" / name, dest / name)
+        put(post.path, article(post, POSTS[(i + 1) % len(POSTS)]))
+        url = SITE + post.path
+        ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
+        item = ET.SubElement(channel, "item")
+        day = datetime.fromisoformat(post.published + "T00:00:00+00:00")
+        for key, value in [
+            ("title", post.title),
+            ("link", url),
+            ("guid", url),
+            ("category", post.topic),
+            ("description", post.summary),
+            ("pubDate", format_datetime(day)),
+        ]:
+            ET.SubElement(item, key).text = value
+    for name, root in (("rss.xml", rss), ("sitemap.xml", sitemap)):
+        ET.ElementTree(root).write(dest / name, encoding="utf-8", xml_declaration=True)
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("destination", type=Path)
+    build(cli.parse_args().destination)
