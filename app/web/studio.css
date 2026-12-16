@@ -1,5 +1,6 @@
 :root{color-scheme:dark;--bg:#0e1518;--panel:#172125;--line:#334147;--text:#eef2f1;--muted:#a2b3b8;--lime:#b9f667;--mint:#66dec9;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
+#activeScope{overflow-wrap:anywhere} .wrap>section+.grid{margin-top:16px} #scope{min-width:0} #reference{font:13px var(--mono)}
 body{margin:0;color:var(--text);background:var(--bg);font:15px/1.5 Arial,sans-serif}
 .wrap{width:min(1160px,93%);margin:auto}
 header{border-bottom:1px solid var(--line)}

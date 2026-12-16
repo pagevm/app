@@ -29,12 +29,21 @@ def build(dest, archive):
         "guide.html",
         "studio.css",
         "studio.js",
+        "scope.js",
         "icon.svg",
         "gguf.js",
         "licenses.txt",
     ):
         (dest / name).write_bytes(
-            (HERE / "web" / ("gguf.mjs" if name == "gguf.js" else name)).read_bytes()
+            (
+                HERE
+                / "web"
+                / (
+                    name.replace(".js", ".mjs")
+                    if name in {"gguf.js", "scope.js"}
+                    else name
+                )
+            ).read_bytes()
         )
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tgz:
         (dest / "engine.js").write_bytes(tgz.extractfile("package/esm/index.js").read())
@@ -46,10 +55,18 @@ def build(dest, archive):
     )
     bundle = dest / "onitok.pyz"
     with ZipFile(bundle, "w") as z:
-        for name in ("__main__.py", "bridge.py"):
+        for name in (
+            "__main__.py",
+            "bridge.py",
+            "authority.py",
+            "wm_scope.py",
+            "licenses.txt",
+        ):
             z.writestr(
                 ZipInfo(name),
-                (HERE / "desktop" / name).read_bytes(),
+                (
+                    HERE / ("web" if name == "licenses.txt" else "desktop") / name
+                ).read_bytes(),
                 compress_type=ZIP_DEFLATED,
             )
     (dest / "SHA256SUMS.txt").write_text(

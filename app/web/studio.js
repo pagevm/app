@@ -2,23 +2,58 @@ import {Wllama} from "./engine.js";
 import {binary} from "./runtime.js";
 import {inspect} from "./gguf.js";
 
+import {parseScope,parseServiceRef,assertSecretFree} from "./scope.js";
+
+const LOCAL="scope://onitok.com/onitok/local";
+let active=LOCAL;
+function service(alias) {
+  const scope=parseScope(active);
+  return parseServiceRef("service://"+scope.path+"/"+alias).uri;
+}
+function reference(){
+  try {el("reference").value=service(el("alias").value);}
+  catch{el("reference").value="";}
+}
 const el=id=>document.getElementById(id);
 const show=(id,msg)=>{el(id).textContent=msg;};
 const error=msg=>{el("error").hidden=!msg;show("error",msg);};
 let engine,digest="",busy=false,connection=null,abort;
 const validName=/^onitok-[a-z0-9][a-z0-9-]{0,36}$/;
 function controls(){
-  for(const id of ["alias","system","temp","pick","save","load","prompt","code"]) el(id).disabled=busy||!!connection;
-  el("save").disabled=busy||!!connection||!engine;
-  el("run").disabled=busy||!!connection||!engine;
-  el("pair").disabled=!connection && (busy||!engine);
+  for(const id of ["scope","apply","alias","system","temp","pick","save","load","prompt","code"]) el(id).disabled=busy||!!connection;
+  reference();
+  const changed=el("scope").value!==active;
+  el("apply").disabled=busy||!!connection||!changed;
+  el("pick").disabled=el("load").disabled=busy||!!connection||changed;
+  el("save").disabled=changed||busy||!!connection||!engine;
+  el("run").disabled=changed||busy||!!connection||!engine;
+  el("pair").disabled=!connection && (busy||!engine||changed||active===LOCAL);
   el("stop").disabled=!abort||!!connection;
   show("pair",connection?"Rozłącz":"Połącz kartę");
   show("mode",connection?"Karta aktywna":"Wyłączone");
 }
+el("alias").oninput=reference;
+el("scope").oninput=controls;
+el("apply").onclick=async()=>{
+  if(busy||connection)return;
+  let next;
+  try {
+    next=parseScope(el("scope").value);
+    if(next.uri!==el("scope").value)throw new Error();
+    assertSecretFree(next.segments);
+  }catch{return error("Użyj scope://domena/organizacja/projekt[/przestrzen[/uzytkownik]].");}
+  if(next.uri===active||!confirm("Zamknąć model i wyczyścić niezapisany profil?"))return;
+  busy=true;controls();
+  if(engine)await engine.exit().catch(()=>{});
+  engine=null;digest="";el("meta").title="";active=next.uri;
+  for(const id of ["alias","system","temp","prompt"])el(id).value=el(id).defaultValue;
+  el("code").value="";el("temp").oninput();
+  show("activeScope",active);show("model","Wybierz model bazowy");show("meta","GGUF v3 · do 768 MiB");show("result","");
+  error("");busy=false;controls();ready();
+};
 function profile(){
-  if(!validName.test(el("alias").value)) throw new Error("Użyj prefiksu onitok- i 1–37 małych liter, cyfr lub łączników. Zacznij od litery lub cyfry.");
-  return {format:"onitok.profile/1",model:el("alias").value,system:el("system").value,
+  if(!validName.test(el("alias").value)||el("alias").value.endsWith("-")) throw new Error("Użyj prefiksu onitok- i 1–37 małych liter, cyfr lub łączników. Zacznij od litery lub cyfry.");
+  return {format:"onitok.profile/2",scope:active,service_ref:service(el("alias").value),model:el("alias").value,system:el("system").value,
     temperature:Number(el("temp").value),sha256:digest};
 }
 function ready(){show("state",engine?"Gotowy":"Otwórz plik GGUF");}
@@ -46,7 +81,7 @@ el("file").onchange=async e=>{
       await next.loadModel([file],{n_ctx:512,n_batch:64,n_threads:1,n_parallel:1,n_gpu_layers:0,seed:42});
     }finally{URL.revokeObjectURL(url);}
     engine=next;digest=checksum;
-    show("model",file.name);show("meta",meta.architecture+" · "+(file.size/1048576).toFixed(1)+" MiB · "+digest.slice(0,12));
+    el("meta").title=checksum;show("model",file.name);show("meta",meta.architecture+" · "+(file.size/1048576).toFixed(1)+" MiB · "+digest.slice(0,12));
     show("result","Możesz wygenerować pierwszą odpowiedź.");
   }catch{
     if(next)await next.exit().catch(()=>{});
@@ -72,9 +107,14 @@ el("profile").onchange=async e=>{
   try{
     if(file.size>16384)throw new Error();
     const p=JSON.parse(await file.text());
-    if(p.format!=="onitok.profile/1"||typeof p.model!=="string"||!validName.test(p.model)||
+    if(typeof p.model!=="string"||!validName.test(p.model)||p.model.endsWith("-")||
        typeof p.system!=="string"||p.system.length>1200||!Number.isFinite(p.temperature)||
        p.temperature<0||p.temperature>1.5)throw new Error();
+    const old=p.format==="onitok.profile/1";
+    if(old?active!==LOCAL: p.format!=="onitok.profile/2"||p.scope!==active||p.service_ref!==service(p.model))
+      return error("Niezgodny zakres lub usługa profilu. Starsze profile otwieraj w zakresie lokalnym.");
+    const keys=["format","model","system","temperature","sha256",...(old?[]:["scope","service_ref"])];
+    if(Object.keys(p).some(k=>!keys.includes(k)))throw new Error();
     if(p.sha256!==digest)return error("Profil wymaga innego pliku GGUF. Sprawdź SHA-256.");
     el("alias").value=p.model;el("system").value=p.system;el("temp").value=p.temperature;
     el("temp").oninput();error("");
@@ -135,6 +175,7 @@ async function serve(key){
       if(connection!==key)break;
       if(job.closed)throw new Error();
       if(!job.id)continue;
+      if(job.scope!==active||job.service_ref!==profile().service_ref)throw new Error();
       let answer="";
       try{answer=await generate(job.prompt,Math.min(128,job.limit),true);}catch{error("Model nie obsłużył zapytania. Sprawdź długość kontekstu.");}
       if(connection===key)await call("reply",key,{id:job.id,answer});
@@ -151,10 +192,12 @@ el("pair").onclick=async()=>{
   if(!confirm("Pozwolić lokalnemu adapterowi na generowanie przez tę kartę? Upewnij się, że instrukcja nie zawiera danych prywatnych."))return;
   busy=true;controls();el("code").value="";error("");
   try{
-    const reply=await call("pair",code,{model:profile().model});
+    const {scope,service_ref,model,sha256}=profile();
+    const reply=await call("pair",code,{scope,service_ref,model,sha256});
+    if(reply.scope!==scope||reply.service_ref!==service_ref||!reply.session)throw new Error();
     connection=reply.session;
     serve(connection);
-  }catch{error("Nie udało się połączyć. Sprawdź kod, nazwę modelu, uruchomiony Desktop i uprawnienie przeglądarki do sieci lokalnej.");}
+  }catch{error("Nie udało się połączyć. Sprawdź kod, zakres, alias, skrót GGUF, aktualną wersję Desktop i uprawnienie do sieci lokalnej.");}
   finally{busy=false;controls();}
 };
 window.addEventListener("pagehide",disconnect);

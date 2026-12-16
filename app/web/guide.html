@@ -25,14 +25,67 @@ python3 onitok.pyz</code>
 <code>Klient → api.oqllm.com → TellMesh → agent urządzenia
        → 127.0.0.1:17433 → Ollama lub otwarta karta</code>
 <p>Potrzebujesz własnego urządzenia sparowanego w <a href="https://tellmesh.com/login/">TellMesh</a>, agenta tellmesh-node z obsługą expose-llm i TELLMESH_LLM_API_KEY oraz konta <a href="https://user.oqllm.com/">OQLLM</a>. Wersja desktopowa nasłuchuje tylko na adresie zwrotnym. Nie otwieraj portu w routerze.</p>
+<h3>Zakres i logowanie</h3>
+<p>Do prób lokalnych nie potrzeba konta. W Studio domyślny zakres to <b>scope://onitok.com/onitok/local</b>. Tylko tutaj otworzysz starsze profile. Nowy profil zapisuje zakres i adres usługi. Przy zmianie zakresu zapisz wyniki, kliknij „Zastosuj” i otwórz model ponownie. W Lab zmienisz zakres w panelu „Projekty”. Zakres lokalny grupuje dane w tej przeglądarce. Nie stanowi zabezpieczenia przed innym użytkownikiem tego samego profilu.</p>
+<p>Udostępnianie wymaga obecnej wersji Desktop i odrębnego zakresu. Administrator wybiera projekt, opcjonalnie przestrzeń i nazwę użytkownika. Na przykład w zakresie <b>scope://onitok.com/team/demo/desk/ola</b> nazwą użytkownika jest „ola”. Tożsamość konta potwierdza oddzielny identyfikator PersonAuth. Wybór zakresu w przeglądarce nie loguje użytkownika.</p>
 <ol>
-<li>Ustaw osobny losowy sekret TELLMESH_LLM_API_KEY dla Desktop i procesu agenta. Dozwolone jest 32–128 liter ASCII, cyfr, łączników i znaków podkreślenia. Dla powłoki bash możesz przygotować go w pamięci przed uruchomieniem obu procesów z tego samego środowiska.<code>export TELLMESH_LLM_API_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
-python3 onitok.pyz &amp;</code>Jeśli agent działa jako usługa, ustaw ten sam sekret w jej chronionej konfiguracji. Nie uruchamiaj dwóch agentów na jednym identyfikatorze. Nie podawaj tego sekretu klientom API ani stronie WWW.</li>
-<li>W zakładce „Udostępnianie” włącz wybrany model albo połącz kartę. W drugim przypadku ustaw taki sam alias w obu aplikacjach, otwórz GGUF, wpisz jednorazowy kod z Desktop i zaakceptuj połączenie z lokalnym komputerem. Kod jest ważny 3 minuty. Zostaw kartę otwartą. Uśpiona karta może przestać odpowiadać. Niektóre przeglądarki blokują połączenia z lokalnym komputerem.</li>
+<li>Administrator rejestruje klienta Onitok w PersonAuth. Zaufany program uruchamiający przekazuje Desktop identyfikator klienta w ONITOK_PERSONAUTH_CLIENT_ID i krótkotrwały token dostępu z uprawnieniem openid w ONITOK_PERSONAUTH_ACCESS_TOKEN. Desktop sprawdza konto w usłudze UserInfo wystawcy https://personauth.com. Do czasu skonfigurowania klienta dostępne są funkcje lokalne.</li>
+<li>Administrator przypisuje zakres ONITOK_SCOPE i bezwzględną ścieżkę ONITOK_POLICY do chronionego pliku polityki. Właściciel urządzenia sprawdza w TellMesh zgodę czasową na odczyt dla właściwego konta i urządzenia. Ten wariant integracji wymaga aktywnej zgody na grupę llm/*, obejmującą także inne operacje odczytu tej grupy. Jeśli to zbyt szerokie uprawnienie, pozostań przy pracy lokalnej. Sam adapter ogranicza generowanie do jednej usługi i jednego modelu. Każde wywołanie z OQLLM nadal przechodzi kontrolę TellMesh.</li>
+<li>Przekaż Desktop token CLI TellMesh tego samego podmiotu w TELLMESH_CLI_TOKEN. Dla każdej usługi użyj osobnego losowego TELLMESH_LLM_API_KEY o długości 32–128 znaków ASCII z liter, cyfr, łączników i podkreśleń. Tylko ten ostatni sekret jest współdzielony z lokalnym agentem. Sekrety przekaż przez zaufany menedżer. Nie wpisuj ich w profilu, pliku polityki ani na stronie.</li>
+<li>Włącz model w zakładce „Udostępnianie” lub połącz kartę. W karcie wybierz identyczny zakres, alias i plik GGUF. Wklej jednorazowy kod z Desktop w ciągu trzech minut i zezwól na połączenie z lokalnym komputerem. Kod nie daje dostępu do innych modeli.</li>
 <li>Wykonaj kopię prywatnej konfiguracji agenta. Poniższe polecenie zmienia jego bieżący backend i procedury llm/*. Uruchom je tylko na swoim urządzeniu, po sprawdzeniu wcześniejszych zgód. <code>tellmesh-node expose-llm --backend http://127.0.0.1:17433 --api openai
 tellmesh-node llm-bridge models</code>Odśwież agenta. W OQLLM połącz konto TellMesh i zsynchronizuj urządzenie. Zweryfikuj alias na liście modeli. Desktop dopisuje do niego znacznik :latest, np. onitok-asystent:latest.</li>
-<li>W TellMesh zatwierdź wyłącznie żądaną operację na właściwym urządzeniu. Przykład dla urządzenia laptop-01 to <code>proc://device/laptop-01/llm/chat/v1</code>Sprawdź podmiot, zakres i ważność. Zgoda na procedurę może obejmować przyszłe modele obsługiwane przez tę samą procedurę. Przy zmianie modelu ponownie sprawdź aktywne zgody.</li>
 </ol>
+<details><summary>Przykład polityki dla administratora</summary>
+<p>Przykład ma fikcyjny podmiot, decyzję i zerowe skróty. Nie zadziała bez konfiguracji. Plik pochodzi z zaufanego środowiska właściciela. Nie pobieraj go od klienta API. Pole identity.sub musi odpowiadać zweryfikowanemu kontu. Organizacja w zakresie odpowiada najemcy TellMesh. Podaj identyfikator decyzji z panelu TellMesh w grant_id. Nadaj oddzielne wpisy Lockerless źródłu i usłudze pochodnej.</p>
+<p>Do source wpisz wasm albo pełną lokalną nazwę z tagiem Ollama. Do model_sha256 wpisz małymi literami SHA-256 pliku GGUF z profilu lub digest lokalnego modelu z /api/tags bez prefiksu sha256. Do agent_key_sha256 wpisz SHA-256 bajtów klucza agenta, bez końcowego znaku nowego wiersza. Desktop odmawia po zmianie pliku polityki. Uruchom nową sesję po każdej zmianie.</p>
+<code>{
+  "actions": [
+    "models",
+    "chat",
+    "publish",
+    "pair"
+  ],
+  "source": "wasm",
+  "model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "agent_key_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "derived_credential_ref": {
+    "entry": "studio-agent",
+    "field": "api_key",
+    "origin": "https://tellmesh.com"
+  },
+  "binding": {
+    "schema": "wellmanifest.scope/binding/v1",
+    "scope": "scope://onitok.com/team/demo/desk/ola",
+    "identity": {
+      "issuer": "https://personauth.com",
+      "sub": "pa_aaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "custody": {
+      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "entry": "source",
+      "field": "api_key",
+      "origin": "https://tellmesh.com"
+    },
+    "runtime": {
+      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "vm_id": "laptop-01",
+      "session_ref": "session://desktop/experiment-1"
+    },
+    "delivery": {
+      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "grant_id": "pre_0123456789abcdef",
+      "service_ref": "service://onitok.com/team/demo/desk/ola/onitok-asystent"
+    },
+    "consumer": {
+      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "operation": "proc://device/laptop-01/llm/chat/v1",
+      "model": "onitok-asystent:latest",
+      "exposure": "tenant-grant"
+    }
+  }
+}</code></details>
+<p>Weryfikacja publikacji i zapytań wymaga sieci. Desktop sprawdza powiązanie konta i decyzję przed generowaniem oraz ponownie przed wydaniem odpowiedzi. Nie udostępnia tokenów karcie. W przypadku odmowy sprawdź termin ważności i stan decyzji. Zatrzymanie działa także bez dostępu do sieci.</p>
 <p>Sesja trwa maksymalnie godzinę i obsługuje jedno żądanie naraz. Właściciel sekretu lokalnego agenta ma dostęp do adaptera z tego komputera. Żądania zewnętrzne przechodzą przez usługi OQLLM i TellMesh. Użytkownicy wysyłają treść do urządzenia, a odpowiedzi wracają tą samą drogą. Wagi pozostają lokalne. Nie umieszczaj poufnych danych w instrukcji.</p>
 </section>
 <section><h2>4. Wywołaj API po uzyskaniu dostępu</h2>
