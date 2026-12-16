@@ -24,3 +24,13 @@ In an isolated directory under the primary repository's ignored .subactor/recove
     python3 tests/portal_browser.py "$staged_directory"
 
 The loopback router tests PKCE with a disposable reference provider and synthetic identity. It must never be shipped. The optional --live check expects login disabled and only tests preview and denial. Before switching releases, verify both the new files and previous root. Roll back by restoring only the previous document root.
+
+## Verify registration before enabling login
+
+Run the following command from the repository with PHP CLI and cURL. Keep the probe outside the web root.
+
+    php tests/portal_readiness.php
+
+It checks the public discovery document, sends an anonymous PKCE authorization request with prompt=none and reads the portal home page. It never follows the redirect, sends email, uses an account or changes activation. The expected provider response is login_required with matching issuer, callback and state. An invalid_client result requires the PersonAuth operator. A recognized request confirms only that the provider accepts the request. The operator must independently verify the exact redirect allowlist, consent policy and public client settings. Exit zero means an interactive test can start. It does not certify working sign-in.
+
+The PersonAuth email code and the portal request have separate deadlines. Onitok keeps each attempt for five minutes. A delayed match consumes the pending state without exchanging the code. Retry starts a fresh PKCE flow and may reuse an active PersonAuth session. Declining consent returns to the local preview. The latest tab owns the pending login, so returning from an older tab cannot clear its state.

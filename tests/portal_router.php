@@ -14,6 +14,20 @@ $provider = new Personauth\Provider($store, ISSUER, [
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 if ($path === '/authorize-test') {
     $request = $provider->authorize($_GET);
+    if (is_file($dir . '/expire-once')) {
+        unlink($dir . '/expire-once');
+        session_save_path($dir . '/sessions');
+        session_name('__Host-onitok');
+        session_start(['cookie_secure' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Lax']);
+        $_SESSION['pending'][2] = time() - 1;
+        session_write_close();
+    }
+    if (is_file($dir . '/deny-once')) {
+        unlink($dir . '/deny-once');
+        redirect('/callback.php?' . http_build_query([
+            'state' => $request['state'], 'iss' => ISSUER, 'error' => 'access_denied',
+        ]));
+    }
     $user = $store->userForEmail('test@example.invalid', time());
     $redirect = $provider->approve($request, (int)$user['id']);
     redirect('/callback.php?' . parse_url($redirect, PHP_URL_QUERY));
