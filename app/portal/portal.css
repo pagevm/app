@@ -1,0 +1,71 @@
+:root{color-scheme:dark;--bg:#0e1518;--panel:#162024;--line:#304044;--soft:#aabdc1;--lime:#b9f667;--mint:#78e0d1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f3f7f6;font:16px/1.5 system-ui,sans-serif}
+.wrap{width:min(1120px,91%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,nav,.brand,footer,.line div,h2{display:flex;align-items:center}
+.bar{gap:36px;min-height:77px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:8px}
+.brand span{color:var(--soft);font-weight:400}
+nav{gap:25px;margin-right:auto}
+a{color:inherit;text-decoration:none}
+a:hover,summary:hover{color:var(--lime)}
+nav,footer,.guide{color:#c6d4d7;font-size:14px}
+.tag,small,i{font:600 12px/1.5 ui-monospace,monospace;color:var(--mint)}
+small{text-transform:uppercase;letter-spacing:.105em}
+.tag{display:flex;align-items:center;gap:9px;border:1px solid #335753;border-radius:22px;padding:6px 13px;background:#142b29}
+.tag:before{content:"";width:7px;height:7px;background:var(--mint);border-radius:50%}
+.hero,.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:start}
+.hero{grid-template-columns:1.13fr 1fr;align-items:center;gap:60px}
+.hero,.intro{padding:52px 0 43px}
+h1{font-size:clamp(38px,4.6vw,65px);letter-spacing:-.06em;line-height:1.02;margin:14px 0 19px}
+h1 span,i{color:var(--lime)}
+p{color:var(--soft);font-size:15px;margin:10px 0 18px}
+.hero p,.intro p{font-size:17px;max-width:530px;margin-bottom:26px}
+.guide{margin-left:19px}
+figure{margin:0;padding:16px 10px 19px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(ellipse at 68% 35%,#1d3331,#121c1f 76%);text-align:center}
+svg{display:block;width:100%}
+figcaption{font-size:13px;color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.flow{animation:move 2s linear infinite}@keyframes move{to{stroke-dashoffset:-40}}}
+section,aside{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:26px;min-width:0;overflow-wrap:anywhere}
+.grid>section{height:100%}
+h2{font-size:21px;letter-spacing:-.03em;gap:12px;margin:0 0 11px}
+i{border:1px solid #455537;border-radius:9px;padding:5px 7px;background:#222e24}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+label{display:block;font-size:14px;color:#d4e0e0;margin:13px 0 4px;min-width:0}
+input,select,button,.button{font:inherit;border:1px solid #3c5056;color:inherit;background:#0f181b;border-radius:9px;padding:11px 13px}
+input,select{width:100%;margin-top:7px}
+button,.button{display:inline-block;font-size:14px;font-weight:650;cursor:pointer}
+.primary{color:#112017;background:var(--lime);border-color:transparent}
+button:hover,.button:hover{border-color:var(--mint);color:var(--mint)}
+.primary:hover{color:#112017;background:#d3fc9d}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+input:user-invalid,#error{border-color:#ffab94;color:#ffab94}
+.line{padding:10px 0;border-bottom:1px solid var(--line)}
+.line small{font-size:11px;color:var(--soft)}
+.line div{justify-content:space-between;gap:12px}
+code{font:14px/1.55 ui-monospace,monospace;color:#e1eeec;overflow-wrap:anywhere;user-select:all;min-width:0}
+.intro small{text-transform:none;overflow-wrap:anywhere}
+.copy{white-space:nowrap;flex-shrink:0;font-size:12px;padding:5px 9px;color:var(--mint);background:transparent}
+.hint,aside p{font-size:14px;margin-bottom:0}
+aside,.model,.listing{margin-top:20px}
+summary{cursor:pointer;color:var(--mint);margin-top:20px}
+section form button{margin-top:14px}
+footer.wrap{justify-content:space-between;gap:18px;padding:30px 0 40px}
+@media(max-width:850px){
+.hero,.grid{grid-template-columns:minmax(0,1fr);gap:20px}
+.hero,.intro{padding:28px 0}
+figure{width:min(100%,480px);justify-self:center;padding:6px 4px 12px}
+.bar{flex-wrap:wrap;gap:12px;justify-content:space-between;padding:15px 0}
+nav{order:3;flex-basis:100%}
+section,aside{padding:18px}
+footer.wrap{flex-wrap:wrap}
+}
+@media(max-width:500px){
+.pairs{grid-template-columns:1fr}
+input,select{font-size:16px}
+.guide{display:block;margin:15px 0 0}
+.tag{font-size:11px;padding:5px 8px}
+.brand{font-size:20px}
+figcaption{font-size:12px}
+}
