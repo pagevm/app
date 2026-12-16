@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src blob: http://127.0.0.1:17433; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Onitok Studio · Własny model lokalny</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="studio.css">
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="./"><img src="icon.svg" width="35" height="35" alt="">onitok <b>studio</b></a>
+<nav><a href="https://lab.onitok.com/">Lab ↗</a><a href="https://download.onitok.com/">Katalog ↗</a><a href="guide.html">Instrukcja</a></nav>
+<a href="onitok.pyz" class="button" download>↓ Desktop</a></div></header>
+<main class="wrap">
+<div class="intro"><div><small>STUDIO / 01</small><h1>Stwórz własny wariant modelu</h1>
+<p>Dobierz instrukcję i temperaturę. Zapisz profil, przetestuj odpowiedzi i zdecyduj, czy chcesz go udostępnić.</p></div>
+<span class="flag">● WebAssembly · CPU</span></div>
+<div class="grid">
+<section class="editor"><h2><i>01</i> Profil modelu</h2>
+<div class="file"><div><strong id="model">Wybierz model bazowy</strong><small id="meta">GGUF v3 · do 768 MiB</small></div>
+<button id="pick">Otwórz GGUF</button><input id="file" type="file" accept=".gguf" hidden></div>
+<a class="hint" href="https://download.onitok.com/" target="_blank" rel="noreferrer">Pobierz model z katalogu ↗</a>
+<label for="alias">Nazwa w API</label>
+<input id="alias" maxlength="44" value="onitok-asystent" autocomplete="off" spellcheck="false">
+<label for="system">Instrukcja systemowa</label>
+<textarea id="system" maxlength="1200" rows="5" spellcheck="false">Odpowiadaj krótko po polsku.</textarea>
+<label for="temp">Temperatura <output id="temperature">0,3</output></label>
+<input id="temp" type="range" min="0" max="1.5" step="0.1" value="0.3">
+<div class="row"><button id="save">Zapisz profil</button><button id="load">Wczytaj profil</button><input type="file" id="profile" accept=".json" hidden></div>
+<p class="hint">JSON zawiera instrukcję i skrót modelu. Plik wag pozostaje na dysku.</p>
+</section>
+<div class="right">
+<section><h2><i>02</i> Próba lokalna</h2>
+<label for="prompt">Wiadomość</label>
+<textarea rows="2" id="prompt" maxlength="1600">Jak działa mały model językowy?</textarea>
+<div class="row"><button id="run" class="primary" disabled>▶ Generuj</button><button id="stop" disabled>Zatrzymaj</button><small id="state" role="status">Otwórz plik GGUF</small></div>
+<div id="result" aria-live="polite">Tutaj zobaczysz odpowiedź modelu.</div>
+</section>
+<section><h2><i>03</i> Udostępnianie <small id="mode">Wyłączone</small></h2>
+<p>Desktop łączy aktywną kartę z lokalnym agentem TellMesh. Po połączeniu uprawnieni użytkownicy mogą wykonywać zapytania. Nie umieszczaj sekretów w instrukcji.</p>
+<label for="code">Jednorazowy kod z aplikacji Desktop</label>
+<div class="row"><input id="code" type="password" maxlength="64" autocomplete="off" placeholder="Kod parowania"><button id="pair" disabled>Połącz kartę</button></div>
+<a class="hint" href="guide.html#sharing">Konfiguracja TellMesh i API OQLLM ↗</a>
+</section>
+</div></div>
+<p id="error" role="alert" hidden></p>
+<section class="strip"><div><strong>Większy model na własnym komputerze?</strong><p>Desktop korzysta z lokalnej Ollama. Twórz modele i obsługuj zapytania bez otwartej karty.</p></div>
+<a class="button" href="guide.html#desktop">Instalacja Desktop →</a></section>
+</main><footer class="wrap">Onitok Studio · 0.1 <a href="licenses.txt">Licencje</a></footer>
+</body></html>
