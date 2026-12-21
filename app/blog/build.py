@@ -1,6 +1,6 @@
-"""Generate the standalone Onitok blog using only the Python standard library.
+"""Generate the standalone PageVM blog using only the Python standard library.
 
-Static Polish tutorials for [blog.onitok.com](https://blog.onitok.com/). The separate Studio packager has its own allowlist. The blog uses the shared Onitok icon and no JavaScript, analytics, credentials or model files.
+Static Polish tutorials for [blog.pagevm.com](https://blog.pagevm.com/). The separate Studio packager has its own allowlist. The blog uses the shared PageVM icon and no JavaScript, analytics, credentials or model files.
 
 ## Publish an article
 
@@ -31,7 +31,7 @@ from shutil import copyfile
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
-SITE = "https://blog.onitok.com/"
+SITE = "https://blog.pagevm.com/"
 DESCRIPTION = "Polskie poradniki i eksperymenty z lokalnymi modelami językowymi. Od pierwszego GGUF po RAG i udostępnianie przez TellMesh."
 
 
@@ -68,11 +68,11 @@ POSTS = [
         "rower",
         "Eksperyment",
         "Skąd model zna kod fioletowego roweru?",
-        "Dwie próby, ten sam model i jedno zdanie z notatki. Sprawdź w Onitok Lab, jak RAG zmienia odpowiedź małego modelu.",
+        "Dwie próby, ten sam model i jedno zdanie z notatki. Sprawdź w PageVM Lab, jak RAG zmienia odpowiedź małego modelu.",
         "rag.png",
         "2026-12-16",
         "Powtórz próbę w Lab",
-        "https://lab.onitok.com/",
+        "https://lab.pagevm.com/",
     ),
     Post(
         "pierwszy-gguf",
@@ -83,7 +83,7 @@ POSTS = [
         "katalog.png",
         "2026-12-16",
         "Wybierz model",
-        "https://download.onitok.com/",
+        "https://download.pagevm.com/",
     ),
     Post(
         "profil-w-studio",
@@ -94,7 +94,7 @@ POSTS = [
         "studio.png",
         "2026-12-16",
         "Utwórz profil",
-        "https://app.onitok.com/",
+        "https://app.pagevm.com/",
     ),
     Post(
         "model-przez-tellmesh",
@@ -105,19 +105,19 @@ POSTS = [
         "desktop.png",
         "2026-12-16",
         "Sprawdź konfigurację",
-        "https://app.onitok.com/guide.html#sharing",
+        "https://app.pagevm.com/guide.html#sharing",
     ),
 ]
 
-LOGO = '<a class="brand" href="./" aria-label="Onitok Blog"><img src="icon.svg" width="36" height="36" alt="">onitok <span>blog</span></a>'
+LOGO = '<a class="brand" href="./" aria-label="PageVM Blog"><img src="icon.svg" width="36" height="36" alt="">pagevm <span>blog</span></a>'
 RSS = '<a class="rss" href="rss.xml"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="13" r="2"/><path d="M1 7a8 8 0 0 1 8 8M1 2a13 13 0 0 1 13 13" fill="none" stroke="currentColor" stroke-width="2"/></svg>RSS</a>'
 
 
 def page(body, post=None):
     title = escape(
-        post.title + " · Onitok Blog"
+        post.title + " · PageVM Blog"
         if post
-        else "Onitok Blog · Lokalne modele językowe w praktyce"
+        else "PageVM Blog · Lokalne modele językowe w praktyce"
     )
     desc = escape(post.summary if post else DESCRIPTION)
     url = SITE + (post.path if post else "")
@@ -126,19 +126,19 @@ def page(body, post=None):
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="referrer" content="no-referrer">
-<link rel="canonical" href="{url}"><link rel="alternate" type="application/rss+xml" title="Onitok Blog" href="{SITE}rss.xml">
+<link rel="canonical" href="{url}"><link rel="alternate" type="application/rss+xml" title="PageVM Blog" href="{SITE}rss.xml">
 <meta property="og:url" content="{url}"><meta property="og:locale" content="pl_PL"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}"><meta property="og:type" content="{"article" if post else "website"}">
 <meta property="og:image" content="{SITE}{post.screenshot if post else POSTS[0].screenshot}">
 <link rel="stylesheet" href="blog.css"><link rel="icon" href="icon.svg"></head>
 <body><a class="skip" href="#tresc">Przejdź do treści</a>
 <header><div class="wrap bar">{LOGO}<nav aria-label="Główna">
-<a href="./#wpisy">Artykuły</a><a href="https://lab.onitok.com/">Lab ↗</a>
-<a href="https://download.onitok.com/">Katalog ↗</a>{RSS}</nav>
-<a class="button" href="https://app.onitok.com/">Otwórz Studio ↗</a></div></header>
+<a href="./#wpisy">Artykuły</a><a href="https://lab.pagevm.com/">Lab ↗</a>
+<a href="https://download.pagevm.com/">Katalog ↗</a>{RSS}</nav>
+<a class="button" href="https://app.pagevm.com/">Otwórz Studio ↗</a></div></header>
 <main id="tresc" class="wrap">{body}</main>
-<footer><div class="wrap bar">{LOGO}<a href="https://app.onitok.com/guide.html">Instrukcja Studio ↗</a>
-<a href="https://lab.onitok.com/">Onitok Lab ↗</a>{RSS}</div></footer></body></html>"""
+<footer><div class="wrap bar">{LOGO}<a href="https://app.pagevm.com/guide.html">Instrukcja Studio ↗</a>
+<a href="https://lab.pagevm.com/">PageVM Lab ↗</a>{RSS}</div></footer></body></html>"""
 
 
 def cover(post):
@@ -183,7 +183,7 @@ def build(dest):
     rss = ET.Element("rss", version="2.0")
     channel = ET.SubElement(rss, "channel")
     for field, text in [
-        ("title", "Onitok Blog"),
+        ("title", "PageVM Blog"),
         ("link", SITE),
         ("description", DESCRIPTION),
         ("language", "pl"),

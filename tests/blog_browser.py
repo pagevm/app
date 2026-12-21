@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 
 from playwright.sync_api import sync_playwright
 
-SITE = "https://blog.onitok.com/"
+SITE = "https://blog.pagevm.com/"
 
 
 def verify(directory):
@@ -71,13 +71,13 @@ def run(directory, public):
             for href in page.locator("a").evaluate_all("as=>as.map(a=>a.href)"):
                 dest = urlparse(href)
                 assert dest.scheme == "https"
-                if dest.netloc == "blog.onitok.com":
+                if dest.netloc == "blog.pagevm.com":
                     assert (directory / (dest.path[1:] or "index.html")).is_file()
                 else:
                     assert dest.netloc in (
-                        "app.onitok.com",
-                        "download.onitok.com",
-                        "lab.onitok.com",
+                        "app.pagevm.com",
+                        "download.pagevm.com",
+                        "lab.pagevm.com",
                     )
             for width in [320, 390, 768, 1024, 1440]:
                 page.set_viewport_size({"width": width, "height": 850})
