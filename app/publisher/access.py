@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 PORTALS = json.loads((HERE / "portals.json").read_text(encoding="utf-8"))
-SCOPE = "scope://onitok.com/onitok-com/marketplaces"
+SCOPE = "scope://pagevm.com/pagevm/marketplaces"
 SSO = {
     "openai": ("https://auth.openai.com",),
     "zapier": ("https://zapier.com",),
@@ -128,7 +128,7 @@ def report(status):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Dostępy wydawcy • Onitok</title>
+<title>Dostępy wydawcy • PageVM</title>
 <style>
 *{box-sizing:border-box}body{max-width:1080px;padding:4vw;margin:auto;background:#f5f6f9;color:#14203c;font:16px/1.5 system-ui}
 small{font-weight:700;letter-spacing:.1em;color:#534697}h1{font-size:clamp(2rem,4vw,3rem);margin:.3em 0;line-height:1.15}
@@ -137,7 +137,7 @@ section{border-left:5px solid #574fbd}article{display:grid;grid-template-columns
 a{color:#3340a5;text-underline-offset:4px;font-weight:600}p{margin:.5em 0}code{overflow-wrap:anywhere}
 span{display:inline-block;background:#eeedff;color:#343277;border-radius:6px;padding:4px 9px;font-size:.88rem}
 @media(max-width:680px){article{grid-template-columns:1fr}}
-</style><main><small>ONITOK / OQLLM &nbsp; • &nbsp; RAPORT LOKALNY</small>
+</style><main><small>PAGEVM / OQLLM &nbsp; • &nbsp; RAPORT LOKALNY</small>
 <h1>Dostępy wydawcy</h1>
 <p>Stan metadanych Lockerless z """
         + datetime.now().astimezone().strftime("%d.%m.%Y %H:%M %Z")
@@ -156,9 +156,9 @@ Pomiń eksport całego profilu. Po zapisaniu odśwież raport poleceniem z dołu
                 link(SET, "Zgłoszenie PersonAuth"),
             ]
         ),
-        """<details><summary>Onitok w PersonAuth</summary>Sprawdź istniejące zgłoszenia. Dla nowego portalu użyj publicznego klienta
-<code>onitok-com</code>, PKCE S256, zgody użytkownika, zakresu <code>openid</code> i jedynego adresu
-<code>https://user.onitok.com/callback.php</code>. Właściciel zatwierdza w panelu administratora.</details></section>""",
+        """<details><summary>PageVM w PersonAuth</summary>Sprawdź istniejące zgłoszenia. Dla nowego portalu użyj publicznego klienta
+<code>pagevm-app</code>, PKCE S256, zgody użytkownika, zakresu <code>openid</code> i docelowego adresu callback portalu PageVM
+(np. <code>https://app.pagevm.com/callback.php</code> po uruchomieniu hosta). Właściciel zatwierdza w panelu administratora.</details></section>""",
     ]
     group = None
     for key, (priority, name, url, need) in PORTALS.items():

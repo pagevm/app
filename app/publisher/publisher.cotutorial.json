@@ -1,7 +1,7 @@
 {
   "schema": "cotutorial.tutorial/v1",
-  "id": "onitok-publisher-access",
-  "title": "Onitok i OQLLM · dostępy wydawcy",
+  "id": "pagevm-publisher-access",
+  "title": "PageVM i OQLLM · dostępy wydawcy",
   "summary": "Lokalny przegląd metadanych, lista portali i potwierdzenie przez właściciela.",
   "steps": [
     {
