@@ -1,0 +1,35 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-017",
+  "summary": "Migrate account portal PHP runtime and tests from onitok.com to pagevm.com",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-017/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "app/portal/README.md",
+    "app/portal/callback.php",
+    "app/portal/catalog.php",
+    "app/portal/identity.php",
+    "app/portal/index.php",
+    "app/portal/portal.js",
+    "app/portal/portal.php",
+    "app/portal/view.php",
+    "tests/portal.php",
+    "tests/portal_browser.py",
+    "tests/portal_readiness.php",
+    "tests/portal_router.php"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

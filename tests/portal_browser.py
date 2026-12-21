@@ -28,9 +28,9 @@ def preview(page, url):
     assert page.locator("#results").is_hidden()
     page.fill("#project", "moj-projekt")
     rows = page.locator("code").all_text_contents()
-    assert rows[0] == "scope://onitok.com/team/moj-projekt/desk/ola"
+    assert rows[0] == "scope://pagevm.com/team/moj-projekt/desk/ola"
     assert parse_service_ref(rows[1]).scope == parse_scope(rows[0])
-    assert rows[2:] == ["proc://device/laptop-01/llm/chat/v1", "tellmesh/laptop-01/onitok-asystent:latest"]
+    assert rows[2:] == ["proc://device/laptop-01/llm/chat/v1", "tellmesh/laptop-01/pagevm-asystent:latest"]
     page.locator(".copy").first.click()
     assert page.evaluate("navigator.clipboard.readText()") == rows[0]
     assert page.request.get(url + "callback.php").status == 403
@@ -58,7 +58,7 @@ def signed_in(page, url):
     page.fill("[name=project]", "demo")
     page.fill("[name=workspace]", "desk")
     page.get_by_text("Utwórz i wybierz").click()
-    page.fill("[name=alias]", "onitok-asystent")
+    page.fill("[name=alias]", "pagevm-asystent")
     page.fill("[name=device]", "laptop-01")
     page.get_by_text("Zapisz w katalogu").click()
     page.wait_for_selector(".model")
@@ -68,7 +68,7 @@ def signed_in(page, url):
     scope = page.locator("code").first.text_content()
     assert parse_service_ref(page.locator(".model code").first.text_content()).scope == parse_scope(scope)
     csrf = page.locator("[name=csrf]").first.input_value()
-    stale = dict(action="remove", scope=scope, csrf=csrf, alias="onitok-asystent", device="laptop-01")
+    stale = dict(action="remove", scope=scope, csrf=csrf, alias="pagevm-asystent", device="laptop-01")
 
     def post(data):
         cookie, = page.context.cookies()
@@ -117,7 +117,7 @@ def browser(url, local):
 
 out = Path(os.environ["PORTAL_FIXTURE"])
 if "--live" in sys.argv:
-    browser("https://user.onitok.com/", False)
+    browser("https://user.pagevm.com/", False)
 else:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))

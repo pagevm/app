@@ -48,7 +48,7 @@ $b = new Catalog($dir, hash('sha256','other'));
 $home = $a->create($a->orgs[0], 'demo', 'desk');
 $team = $a->create('team', 'demo', 'desk');
 $other = $b->create($b->orgs[0], 'demo', 'desk');
-$model = ['alias'=>'onitok-asystent', 'device'=>'laptop-01', 'digest'=>str_repeat('f',64)];
+$model = ['alias'=>'pagevm-asystent', 'device'=>'laptop-01', 'digest'=>str_repeat('f',64)];
 $a->change($team, 'add', $model);
 check(count($a->models($team))===1 && !$a->models($home) && !$b->models($other));
 denied(fn() => $b->create('team','demo','desk'));
@@ -73,7 +73,7 @@ $reply = CALLBACK . '?' . http_build_query(['iss'=>ISSUER, 'state'=>'known', 'er
 check(registration([302, '', $reply], 'known') === 'recognized');
 check(registration([401, '{"error":"invalid_client"}', ''], 'known') === 'invalid_client');
 foreach ([$reply . '&code=unexpected', $reply . '#fragment', $reply . '&state=known',
-    str_replace('known','other',$reply), str_replace('user.onitok.com','example.invalid',$reply),
+    str_replace('known','other',$reply), str_replace('user.pagevm.com','example.invalid',$reply),
     str_replace('personauth.com','example.invalid',$reply)] as $target) {
     check(registration([302, '', $target], 'known') === 'unconfirmed');
 }
@@ -101,7 +101,7 @@ $recognized = readiness(function ($url) {
             'state'=>$args['state'], 'iss'=>ISSUER, 'error'=>'login_required',
         ])];
     }
-    check($url === 'https://user.onitok.com/');
+    check($url === 'https://user.pagevm.com/');
     return [200, '<input name="action" value="login"><input name="csrf">', ''];
 });
 check($recognized['ready_for_interactive_test'] && !isset($_SESSION['pending']));

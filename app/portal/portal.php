@@ -12,7 +12,7 @@ function redirect(string $url = '/'): never
 function stopRequest(int $status, string $message): never
 {
     http_response_code($status);
-    echo '<!doctype html><html lang="pl"><meta charset="utf-8"><title>Onitok</title><p>'
+    echo '<!doctype html><html lang="pl"><meta charset="utf-8"><title>PageVM</title><p>'
         . $message . '</p><a href="/">Wróć do panelu</a></html>';
     exit;
 }
@@ -37,12 +37,12 @@ function portal(string $folder, callable $request, bool $callback): void
     }
     try {
         $enabled = is_file($folder . '/personauth.enabled');
-        if (!$enabled && !isset($_COOKIE['__Host-onitok'])) {
+        if (!$enabled && !isset($_COOKIE['__Host-pagevm'])) {
             if ($callback || $method === 'POST') {
                 stopRequest(403, 'Logowanie nie jest jeszcze dostępne.');
             }
             $account = null;
-            define('ONITOK_VIEW', true);
+            define('PAGEVM_VIEW', true);
             require __DIR__ . '/view.php';
             return;
         }
@@ -51,7 +51,7 @@ function portal(string $folder, callable $request, bool $callback): void
             throw new RuntimeException();
         }
         session_save_path($sessions);
-        session_name('__Host-onitok');
+        session_name('__Host-pagevm');
         if (!session_start(['use_strict_mode' => 1, 'use_only_cookies' => 1, 'cookie_path' => '/',
             'cookie_domain' => '', 'cookie_secure' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Lax'])) {
             throw new RuntimeException();
@@ -122,7 +122,7 @@ function portal(string $folder, callable $request, bool $callback): void
             }
             $models = $scope === '' ? [] : $account->models($scope);
         }
-        define('ONITOK_VIEW', true);
+        define('PAGEVM_VIEW', true);
         require __DIR__ . '/view.php';
     } catch (InvalidArgumentException | TypeError) {
         stopRequest(422, 'Sprawdź zakres, nazwy i skrót. Para modelu i urządzenia musi być unikalna w przestrzeni.');

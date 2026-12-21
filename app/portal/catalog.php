@@ -55,7 +55,7 @@ final class Catalog
         if (!in_array($org, $this->orgs, true)) {
             throw new InvalidArgumentException();
         }
-        $scope = implode('/', ['scope://onitok.com', $org, label($project), label($workspace), $this->handle]);
+        $scope = implode('/', ['scope://pagevm.com', $org, label($project), label($workspace), $this->handle]);
         $this->query('INSERT OR IGNORE INTO spaces VALUES (?,?)', [$scope]);
         return $scope;
     }
@@ -66,7 +66,7 @@ final class Catalog
         return array_values(array_filter($rows, function ($scope) {
             $parts = explode('/', $scope);
             return count($parts) === 7 && in_array($parts[3], $this->orgs, true)
-                && $parts[6] === $this->handle && str_starts_with($scope, 'scope://onitok.com/');
+                && $parts[6] === $this->handle && str_starts_with($scope, 'scope://pagevm.com/');
         }));
     }
 
@@ -90,7 +90,7 @@ final class Catalog
         $alias = label($data['alias'] ?? '');
         $device = label($data['device'] ?? '');
         $digest = $data['digest'] ?? '';
-        if (!preg_match('/^onitok-[a-z0-9][a-z0-9-]{0,36}$/D', $alias)
+        if (!preg_match('/^pagevm-[a-z0-9][a-z0-9-]{0,36}$/D', $alias)
             || ($digest !== '' && !preg_match('/^[0-9a-f]{64}$/D', $digest))) {
             throw new InvalidArgumentException();
         }
