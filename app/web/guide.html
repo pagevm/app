@@ -11,7 +11,7 @@
 <main class="wrap guide"><small>STUDIO / INSTRUKCJA</small><h1>Od pliku GGUF do własnego API</h1>
 <section><h2>1. Wypróbuj profil w karcie</h2>
 <p>Pobierz z <a href="https://download.pagevm.com/">katalogu</a> plik SmolLM2 135M Instruct. W Studio wybierz „Otwórz GGUF”. Aplikacja używa wllama w WebAssembly na CPU. Obsługuje pojedynczy, zgodny GGUF v3 do 768 MiB. Wymaga WebAssembly SIMD i pamięci na wagi, ich skrót oraz obliczenia.</p>
-<p>Wpisz nazwę zaczynającą się od pagevm-, instrukcję i temperaturę. Kliknij „Generuj”. Zapisany JSON zawiera parametry profilu i SHA-256. Po ponownym otwarciu strony wczytaj ten sam GGUF oraz profil. To konfiguracja modelu bazowego bez treningu wag. Dla wzorców ChatML Studio formatuje role. Dla innych modeli używa prostego uzupełniania tekstu. Całe wejście i odpowiedź muszą zmieścić się w 512 tokenach.</p>
+<p>Wpisz nazwę zaczynającą się od pagevm-, instrukcję i temperaturę. Kliknij „Generuj”. Zapisany JSON zawiera parametry profilu i SHA-256. Po ponownym otwarciu strony wczytaj ten sam GGUF oraz profil. To konfiguracja modelu bazowego bez treningu wag. Dla wzorców ChatML Studio formatuje role. Dla innych modeli używa prostego uzupełniania tekstu. Modele decyzyjne z katalogu (np. d1-omni-600M) są wykrywane automatycznie i działają w trybie System One (<code>state</code> i <code>questions</code>), również przy udostępnianiu karty. Całe wejście i odpowiedź dla modeli tekstowych muszą zmieścić się w 512 tokenach.</p>
 </section>
 <section id="desktop"><h2>2. Uruchom Desktop</h2>
 <p><a href="pagevm.pyz" download>Pobierz PageVM Desktop dla Pythona</a> · <a href="SHA256SUMS.txt">SHA-256</a></p>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216">
+<defs><pattern id="dot" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="1.3" fill="#212f22" opacity=".25"/></pattern></defs>
+<path fill="#18212b" d="M0 0h400v216H0z"/><path fill="url(#dot)" d="M0 0h400v216H0z"/>
+<g stroke="#b9f667" stroke-width="4" stroke-linejoin="round" fill="none">
+<path d="M122 108h56M228 108l52-52h32M228 108h84M228 108l52 52h32"/>
+<rect x="44" y="84" width="78" height="48" rx="8" fill="#1f2c30" stroke="#66dec9"/>
+<circle cx="203" cy="108" r="28" fill="#b9f667" stroke="#0e1518"/>
+<rect x="312" y="38" width="46" height="34" rx="6" fill="#243422" stroke="#b9f667"/>
+<rect x="312" y="91" width="46" height="34" rx="6" fill="#1f2c30" stroke="#66dec9"/>
+<rect x="312" y="144" width="46" height="34" rx="6" fill="#1f2c30" stroke="#66dec9"/>
+</g>
+<text x="83" y="114" fill="#eef2f1" font-family="monospace" font-size="18" font-weight="bold" text-anchor="middle">JSON</text>
+<text x="203" y="115" fill="#0e1518" font-family="monospace" font-size="22" font-weight="bold" text-anchor="middle">d1</text>
+<text x="335" y="60" fill="#b9f667" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">YES</text>
+<text x="335" y="113" fill="#66dec9" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">OPT</text>
+<text x="335" y="166" fill="#66dec9" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">1/3</text>
+</svg>

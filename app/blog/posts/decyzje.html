@@ -1,0 +1,25 @@
+<p>Nie każda funkcja AI w przeglądarce wymaga długiej odpowiedzi tekstowej. Czasem potrzebujesz wyłącznie szybkiej klasyfikacji, wyboru zespołu, wykrycia ryzyka lub oceny priorytetu. W <a href="https://download.pagevm.com/">katalogu modeli PageVM</a> dodaliśmy kategorię <strong>Decyzyjne</strong> z modelami poniżej 500 MB gotowymi do pracy lokalnie w WebAssembly.</p>
+<h2>Jak działa model decyzyjny d1-omni 600M?</h2>
+<p><strong>LiquidAI d1-omni 600M</strong> (<code>Q8_0</code>, 388,3 MiB) to przeglądarkowy odpowiednik modeli z serii <code>d1</code> (takich jak <code>d1:2b</code>). W odróżnieniu od klasycznych modeli czatowych nie generuje tekstu token po tokenie. Przyjmuje stan wejściowy oraz słownik nazwanych pytań z typami (<code>noul</code>, <code>choice</code>, <code>score</code>) i w jednym przebiegu zwraca skalibrowane prawdopodobieństwa przez API System One.</p>
+<figure><a href="decyzje.png"><img src="decyzje.png" alt="Filtr Decyzyjne w katalogu PageVM Download z pięcioma modelami poniżej 500 MB, w tym LiquidAI d1-omni 600M."></a><figcaption>Pięć modeli decyzyjnych, routingowych i rozumujących poniżej 500 MB gotowych do uruchomienia w przeglądarce.</figcaption></figure>
+<h2>Szybki test JSON w Lab lub Studio</h2>
+<p>Otwórz <a href="https://lab.pagevm.com/#model=d1-omni-600m">d1-omni 600M w PageVM Lab</a> albo wskaż pobrany plik <code>d1-omni-600M-Q8_0.gguf</code> w <a href="https://app.pagevm.com/">PageVM Studio</a>. Aplikacja automatycznie wykryje w nagłówku GGUF klucz <code>lfm2.decision.type</code> i przełączy formularz w tryb System One z gotowym polskim przykładem:</p>
+<pre>{
+  "state": "Klient zgłasza podwójne obciążenie karty w tym miesiącu i prosi o zwrot jednej płatności.",
+  "questions": {
+    "zwrot":   { "type": "noul", "instructions": "Czy klient prosi o zwrot środków?" },
+    "zespol":  { "type": "choice", "instructions": "Który zespół powinien obsłużyć zgłoszenie?",
+                 "criteria": { "platnosci": "Rozliczenia i zwroty", "wsparcie": "Błędy aplikacji" } },
+    "pilnosc": { "type": "score", "instructions": "Jak pilna jest sprawa?",
+                 "criteria": ["Może poczekać", "Na dziś", "Blokuje klienta teraz"] }
+  }
+}</pre>
+<p>Możesz też wpisać zwykły tekst bez JSON — Lab i Studio automatycznie opakują go w trzy pytania o akcję, wydźwięk i priorytet. W lokalnej próbie Chrome WASM model ocenił wszystkie trzy pytania naraz (<code>zespol: platnosci</code>) przy zerowej liczbie wygenerowanych tokenów wyjściowych.</p>
+<h2>Który model poniżej 500 MB wybrać?</h2>
+<ul>
+<li><strong>Klasyfikacja i routing System One:</strong> wybierz <code>LiquidAI d1-omni 600M</code> (388,3 MiB, <code>Q8_0</code>) — pełna obsługa pytań <code>noul</code>, <code>choice</code> i <code>score</code> w języku polskim.</li>
+<li><strong>Wywołania funkcji i narzędzi:</strong> <code>FunctionGemma 270M IT</code> (278,1 MiB, <code>Q8_0</code>) lub <code>IBM Granite 4.0 350M</code> (226,0 MiB, <code>Q4_K_M</code>).</li>
+<li><strong>Ekstrakcja JSON ze schematu:</strong> <code>LiquidAI LFM2 350M Extract</code> (218,7 MiB, <code>Q4_K_M</code>).</li>
+<li><strong>Rozumowanie krok po kroku:</strong> <code>Qwen3 0.6B</code> (378,3 MiB, <code>Q4_K_M</code>) z blokiem <code>&lt;think&gt;</code> lub lekki <code>SmolLM2 135M</code> opisany w <a href="pierwszy-gguf.html">pierwszym ćwiczeniu</a>.</li>
+</ul>
+<p>Cały katalog jest stale dostępny w <a href="https://download.pagevm.com/">PageVM Download</a>, a kod projektu rozwijamy na <a href="https://pagevm.com/">PageVM</a>.</p>
