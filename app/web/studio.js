@@ -4,7 +4,7 @@ import {inspect} from "./gguf.js";
 
 import {parseScope,parseServiceRef,assertSecretFree} from "./scope.js";
 
-const LOCAL="scope://onitok.com/onitok/local";
+const LOCAL="scope://pagevm.com/pagevm/local";
 let active=LOCAL;
 function service(alias) {
   const scope=parseScope(active);
@@ -18,7 +18,7 @@ const el=id=>document.getElementById(id);
 const show=(id,msg)=>{el(id).textContent=msg;};
 const error=msg=>{el("error").hidden=!msg;show("error",msg);};
 let engine,digest="",busy=false,connection=null,abort;
-const validName=/^onitok-[a-z0-9][a-z0-9-]{0,36}$/;
+const validName=/^pagevm-[a-z0-9][a-z0-9-]{0,36}$/;
 function controls(){
   for(const id of ["scope","apply","alias","system","temp","pick","save","load","prompt","code"]) el(id).disabled=busy||!!connection;
   reference();
@@ -52,8 +52,8 @@ el("apply").onclick=async()=>{
   error("");busy=false;controls();ready();
 };
 function profile(){
-  if(!validName.test(el("alias").value)||el("alias").value.endsWith("-")) throw new Error("Użyj prefiksu onitok- i 1–37 małych liter, cyfr lub łączników. Zacznij od litery lub cyfry.");
-  return {format:"onitok.profile/2",scope:active,service_ref:service(el("alias").value),model:el("alias").value,system:el("system").value,
+  if(!validName.test(el("alias").value)||el("alias").value.endsWith("-")) throw new Error("Użyj prefiksu pagevm- i 1–37 małych liter, cyfr lub łączników. Zacznij od litery lub cyfry.");
+  return {format:"pagevm.profile/2",scope:active,service_ref:service(el("alias").value),model:el("alias").value,system:el("system").value,
     temperature:Number(el("temp").value),sha256:digest};
 }
 function ready(){show("state",engine?"Gotowy":"Otwórz plik GGUF");}
@@ -110,15 +110,15 @@ el("profile").onchange=async e=>{
     if(typeof p.model!=="string"||!validName.test(p.model)||p.model.endsWith("-")||
        typeof p.system!=="string"||p.system.length>1200||!Number.isFinite(p.temperature)||
        p.temperature<0||p.temperature>1.5)throw new Error();
-    const old=p.format==="onitok.profile/1";
-    if(old?active!==LOCAL: p.format!=="onitok.profile/2"||p.scope!==active||p.service_ref!==service(p.model))
+    const old=p.format==="pagevm.profile/1";
+    if(old?active!==LOCAL: p.format!=="pagevm.profile/2"||p.scope!==active||p.service_ref!==service(p.model))
       return error("Niezgodny zakres lub usługa profilu. Starsze profile otwieraj w zakresie lokalnym.");
     const keys=["format","model","system","temperature","sha256",...(old?[]:["scope","service_ref"])];
     if(Object.keys(p).some(k=>!keys.includes(k)))throw new Error();
     if(p.sha256!==digest)return error("Profil wymaga innego pliku GGUF. Sprawdź SHA-256.");
     el("alias").value=p.model;el("system").value=p.system;el("temp").value=p.temperature;
     el("temp").oninput();error("");
-  }catch{error("Niepoprawny profil Onitok.");}finally{busy=false;controls();}
+  }catch{error("Niepoprawny profil PageVM.");}finally{busy=false;controls();}
 };
 async function generate(prompt,limit,remote){
   const p=profile();

@@ -1,4 +1,4 @@
-"""Onitok Studio Desktop. Launch with Python 3.10+ and Tk."""
+"""PageVM Studio Desktop. Launch with Python 3.10+ and Tk."""
 
 import http.client
 import os
@@ -15,7 +15,7 @@ class Studio:
     def __init__(self, root):
         self.root = root
         self.server = None
-        self.root.title("Onitok Studio · Desktop")
+        self.root.title("PageVM Studio · Desktop")
         root.geometry("810x815")
         root.minsize(674, 698)
         style = ttk.Style(root)
@@ -57,7 +57,7 @@ class Studio:
         frame.pack(fill="both", expand=True)
         ttk.Label(
             frame,
-            text="onitok  /  Studio Desktop",
+            text="pagevm  /  Studio Desktop",
             foreground=lime,
             font=("TkDefaultFont", 19, "bold"),
         ).pack(anchor="w")
@@ -71,14 +71,14 @@ class Studio:
         share = ttk.Frame(self.tabs, padding=16)
         self.tabs.add(design, text="  Modele lokalne  ")
         self.tabs.add(share, text="  Udostępnianie  ")
-        self.name = tk.StringVar(value="onitok-asystent")
+        self.name = tk.StringVar(value="pagevm-asystent")
         self.base = tk.StringVar()
         self.status = tk.StringVar(value="Wybierz model lub otwórz udostępnianie.")
         self.device = tk.StringVar()
         try:
-            self.scope = address(os.environ.get("ONITOK_SCOPE", LOCAL)).uri
+            self.scope = address(os.environ.get("PAGEVM_SCOPE", LOCAL)).uri
         except ValueError:
-            raise SystemExit("Niepoprawny ONITOK_SCOPE.") from None
+            raise SystemExit("Niepoprawny PAGEVM_SCOPE.") from None
         self.starting = False
         self.generation = 0
         self.temp = tk.DoubleVar(value=0.3)
@@ -98,7 +98,7 @@ class Studio:
         ttk.Button(row, text="Odśwież", command=self.refresh).pack()
         ttk.Label(
             design,
-            text="Nazwa wariantu i alias w API  ·  onitok- + małe litery, cyfry i łączniki",
+            text="Nazwa wariantu i alias w API  ·  pagevm- + małe litery, cyfry i łączniki",
         ).pack(anchor="w", pady=(14, 3))
         ttk.Entry(design, textvariable=self.name).pack(fill="x")
         ttk.Label(design, text="Instrukcja systemowa").pack(anchor="w", pady=(10, 3))
@@ -123,7 +123,7 @@ class Studio:
         self.answer.pack(fill="both", expand=True, pady=6)
         self.label(
             share,
-            "1. Ustaw ONITOK_SCOPE i ONITOK_POLICY w zaufanym środowisku. Wymagane są PersonAuth, zgoda TellMesh i zgodność modelu. Sesja trwa do 60 minut.",
+            "1. Ustaw PAGEVM_SCOPE i PAGEVM_POLICY w zaufanym środowisku. Wymagane są PersonAuth, zgoda TellMesh i zgodność modelu. Sesja trwa do 60 minut.",
         )
         row = ttk.Frame(share)
         row.pack(fill="x", pady=8)
@@ -135,7 +135,7 @@ class Studio:
         ).pack(side="left", padx=5)
         ttk.Button(row, text="Zatrzymaj", command=self.stop).pack(side="right")
         ttk.Label(share, textvariable=self.active).pack(anchor="w")
-        self.label(share, "Kod dla karty app.onitok.com · jednorazowy, 3 minuty")
+        self.label(share, "Kod dla karty app.pagevm.com · jednorazowy, 3 minuty")
         ttk.Entry(share, textvariable=self.code, state="readonly").pack(fill="x")
         self.label(
             share,
@@ -293,7 +293,7 @@ class Studio:
         self.starting = False
         if not session:
             return self.status.set(
-                "Odmowa. Sprawdź ONITOK_POLICY, zgodność modelu, PersonAuth i zgodę TellMesh w przewodniku."
+                "Odmowa. Sprawdź PAGEVM_POLICY, zgodność modelu, PersonAuth i zgodę TellMesh w przewodniku."
             )
         try:
             self.server = serve(session)

@@ -3,22 +3,22 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Onitok Studio · Przewodnik</title>
+<title>PageVM Studio · Przewodnik</title>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="studio.css"></head>
-<body><header><div class="wrap"><a class="brand" href="./"><img src="icon.svg" width="35" height="35" alt="">onitok <b>studio</b></a>
-<nav><a href="./">Wróć do Studio</a><a href="https://download.onitok.com/">Katalog ↗</a></nav>
-<a href="onitok.pyz" class="button" download>↓ Desktop</a></div></header>
+<body><header><div class="wrap"><a class="brand" href="./"><img src="icon.svg" width="35" height="35" alt="">pagevm <b>studio</b></a>
+<nav><a href="./">Wróć do Studio</a><a href="https://download.pagevm.com/">Katalog ↗</a></nav>
+<a href="pagevm.pyz" class="button" download>↓ Desktop</a></div></header>
 <main class="wrap guide"><small>STUDIO / INSTRUKCJA</small><h1>Od pliku GGUF do własnego API</h1>
 <section><h2>1. Wypróbuj profil w karcie</h2>
-<p>Pobierz z <a href="https://download.onitok.com/">katalogu</a> plik SmolLM2 135M Instruct. W Studio wybierz „Otwórz GGUF”. Aplikacja używa wllama w WebAssembly na CPU. Obsługuje pojedynczy, zgodny GGUF v3 do 768 MiB. Wymaga WebAssembly SIMD i pamięci na wagi, ich skrót oraz obliczenia.</p>
-<p>Wpisz nazwę zaczynającą się od onitok-, instrukcję i temperaturę. Kliknij „Generuj”. Zapisany JSON zawiera parametry profilu i SHA-256. Po ponownym otwarciu strony wczytaj ten sam GGUF oraz profil. To konfiguracja modelu bazowego bez treningu wag. Dla wzorców ChatML Studio formatuje role. Dla innych modeli używa prostego uzupełniania tekstu. Całe wejście i odpowiedź muszą zmieścić się w 512 tokenach.</p>
+<p>Pobierz z <a href="https://download.pagevm.com/">katalogu</a> plik SmolLM2 135M Instruct. W Studio wybierz „Otwórz GGUF”. Aplikacja używa wllama w WebAssembly na CPU. Obsługuje pojedynczy, zgodny GGUF v3 do 768 MiB. Wymaga WebAssembly SIMD i pamięci na wagi, ich skrót oraz obliczenia.</p>
+<p>Wpisz nazwę zaczynającą się od pagevm-, instrukcję i temperaturę. Kliknij „Generuj”. Zapisany JSON zawiera parametry profilu i SHA-256. Po ponownym otwarciu strony wczytaj ten sam GGUF oraz profil. To konfiguracja modelu bazowego bez treningu wag. Dla wzorców ChatML Studio formatuje role. Dla innych modeli używa prostego uzupełniania tekstu. Całe wejście i odpowiedź muszą zmieścić się w 512 tokenach.</p>
 </section>
 <section id="desktop"><h2>2. Uruchom Desktop</h2>
-<p><a href="onitok.pyz" download>Pobierz Onitok Desktop dla Pythona</a> · <a href="SHA256SUMS.txt">SHA-256</a></p>
+<p><a href="pagevm.pyz" download>Pobierz PageVM Desktop dla Pythona</a> · <a href="SHA256SUMS.txt">SHA-256</a></p>
 <p>Potrzebujesz Pythona 3.10+ z Tkinter oraz lokalnej <a href="https://ollama.com/download">Ollama</a> dla modeli desktopowych. W systemie Linux pakiet Tkinter często ma nazwę python3-tk. Sprawdź najpierw instalację w terminalu, a potem uruchom pobraną aplikację.</p>
 <code>python3 -m tkinter
-python3 onitok.pyz</code>
-<p>W Windows użyj <code>py -3 onitok.pyz</code></p>
+python3 pagevm.pyz</code>
+<p>W Windows użyj <code>py -3 pagevm.pyz</code></p>
 <p>Wybierz zainstalowany model tekstowy. Kliknij „Utwórz wariant w Ollama”. Po potwierdzeniu aplikacja zapisze na komputerze nazwany model z instrukcją i temperaturą. Wybierz go na liście i sprawdź odpowiedź przed udostępnieniem. Nawet przy wyłączonej funkcji udostępniania możesz pracować lokalnie.</p>
 </section>
 <section id="sharing"><h2>3. Udostępnij jeden model</h2>
@@ -26,15 +26,15 @@ python3 onitok.pyz</code>
        → 127.0.0.1:17433 → Ollama lub otwarta karta</code>
 <p>Potrzebujesz własnego urządzenia sparowanego w <a href="https://tellmesh.com/login/">TellMesh</a>, agenta tellmesh-node z obsługą expose-llm i TELLMESH_LLM_API_KEY oraz konta <a href="https://user.oqllm.com/">OQLLM</a>. Wersja desktopowa nasłuchuje tylko na adresie zwrotnym. Nie otwieraj portu w routerze.</p>
 <h3>Zakres i logowanie</h3>
-<p>Do prób lokalnych nie potrzeba konta. W Studio domyślny zakres to <b>scope://onitok.com/onitok/local</b>. Tylko tutaj otworzysz starsze profile. Nowy profil zapisuje zakres i adres usługi. Przy zmianie zakresu zapisz wyniki, kliknij „Zastosuj” i otwórz model ponownie. W Lab zmienisz zakres w panelu „Projekty”. Zakres lokalny grupuje dane w tej przeglądarce. Nie stanowi zabezpieczenia przed innym użytkownikiem tego samego profilu.</p>
-<p>Udostępnianie wymaga obecnej wersji Desktop i odrębnego zakresu. Administrator wybiera projekt, opcjonalnie przestrzeń i nazwę użytkownika. Na przykład w zakresie <b>scope://onitok.com/team/demo/desk/ola</b> nazwą użytkownika jest „ola”. Tożsamość konta potwierdza oddzielny identyfikator PersonAuth. Wybór zakresu w przeglądarce nie loguje użytkownika.</p>
+<p>Do prób lokalnych nie potrzeba konta. W Studio domyślny zakres to <b>scope://pagevm.com/pagevm/local</b>. Tylko tutaj otworzysz starsze profile. Nowy profil zapisuje zakres i adres usługi. Przy zmianie zakresu zapisz wyniki, kliknij „Zastosuj” i otwórz model ponownie. W Lab zmienisz zakres w panelu „Projekty”. Zakres lokalny grupuje dane w tej przeglądarce. Nie stanowi zabezpieczenia przed innym użytkownikiem tego samego profilu.</p>
+<p>Udostępnianie wymaga obecnej wersji Desktop i odrębnego zakresu. Administrator wybiera projekt, opcjonalnie przestrzeń i nazwę użytkownika. Na przykład w zakresie <b>scope://pagevm.com/team/demo/desk/ola</b> nazwą użytkownika jest „ola”. Tożsamość konta potwierdza oddzielny identyfikator PersonAuth. Wybór zakresu w przeglądarce nie loguje użytkownika.</p>
 <ol>
-<li>Administrator rejestruje klienta Onitok w PersonAuth. Zaufany program uruchamiający przekazuje Desktop identyfikator klienta w ONITOK_PERSONAUTH_CLIENT_ID i krótkotrwały token dostępu z uprawnieniem openid w ONITOK_PERSONAUTH_ACCESS_TOKEN. Desktop sprawdza konto w usłudze UserInfo wystawcy https://personauth.com. Do czasu skonfigurowania klienta dostępne są funkcje lokalne.</li>
-<li>Administrator przypisuje zakres ONITOK_SCOPE i bezwzględną ścieżkę ONITOK_POLICY do chronionego pliku polityki. Właściciel urządzenia sprawdza w TellMesh zgodę czasową na odczyt dla właściwego konta i urządzenia. Ten wariant integracji wymaga aktywnej zgody na grupę llm/*, obejmującą także inne operacje odczytu tej grupy. Jeśli to zbyt szerokie uprawnienie, pozostań przy pracy lokalnej. Sam adapter ogranicza generowanie do jednej usługi i jednego modelu. Każde wywołanie z OQLLM nadal przechodzi kontrolę TellMesh.</li>
+<li>Administrator rejestruje klienta PageVM w PersonAuth. Zaufany program uruchamiający przekazuje Desktop identyfikator klienta w PAGEVM_PERSONAUTH_CLIENT_ID i krótkotrwały token dostępu z uprawnieniem openid w PAGEVM_PERSONAUTH_ACCESS_TOKEN. Desktop sprawdza konto w usłudze UserInfo wystawcy https://personauth.com. Do czasu skonfigurowania klienta dostępne są funkcje lokalne.</li>
+<li>Administrator przypisuje zakres PAGEVM_SCOPE i bezwzględną ścieżkę PAGEVM_POLICY do chronionego pliku polityki. Właściciel urządzenia sprawdza w TellMesh zgodę czasową na odczyt dla właściwego konta i urządzenia. Ten wariant integracji wymaga aktywnej zgody na grupę llm/*, obejmującą także inne operacje odczytu tej grupy. Jeśli to zbyt szerokie uprawnienie, pozostań przy pracy lokalnej. Sam adapter ogranicza generowanie do jednej usługi i jednego modelu. Każde wywołanie z OQLLM nadal przechodzi kontrolę TellMesh.</li>
 <li>Przekaż Desktop token CLI TellMesh tego samego podmiotu w TELLMESH_CLI_TOKEN. Dla każdej usługi użyj osobnego losowego TELLMESH_LLM_API_KEY o długości 32–128 znaków ASCII z liter, cyfr, łączników i podkreśleń. Tylko ten ostatni sekret jest współdzielony z lokalnym agentem. Sekrety przekaż przez zaufany menedżer. Nie wpisuj ich w profilu, pliku polityki ani na stronie.</li>
 <li>Włącz model w zakładce „Udostępnianie” lub połącz kartę. W karcie wybierz identyczny zakres, alias i plik GGUF. Wklej jednorazowy kod z Desktop w ciągu trzech minut i zezwól na połączenie z lokalnym komputerem. Kod nie daje dostępu do innych modeli.</li>
 <li>Wykonaj kopię prywatnej konfiguracji agenta. Poniższe polecenie zmienia jego bieżący backend i procedury llm/*. Uruchom je tylko na swoim urządzeniu, po sprawdzeniu wcześniejszych zgód. <code>tellmesh-node expose-llm --backend http://127.0.0.1:17433 --api openai
-tellmesh-node llm-bridge models</code>Odśwież agenta. W OQLLM połącz konto TellMesh i zsynchronizuj urządzenie. Zweryfikuj alias na liście modeli. Desktop dopisuje do niego znacznik :latest, np. onitok-asystent:latest.</li>
+tellmesh-node llm-bridge models</code>Odśwież agenta. W OQLLM połącz konto TellMesh i zsynchronizuj urządzenie. Zweryfikuj alias na liście modeli. Desktop dopisuje do niego znacznik :latest, np. pagevm-asystent:latest.</li>
 </ol>
 <details><summary>Przykład polityki dla administratora</summary>
 <p>Przykład ma fikcyjny podmiot, decyzję i zerowe skróty. Nie zadziała bez konfiguracji. Plik pochodzi z zaufanego środowiska właściciela. Nie pobieraj go od klienta API. Pole identity.sub musi odpowiadać zweryfikowanemu kontu. Organizacja w zakresie odpowiada najemcy TellMesh. Podaj identyfikator decyzji z panelu TellMesh w grant_id. Nadaj oddzielne wpisy Lockerless źródłu i usłudze pochodnej.</p>
@@ -56,31 +56,31 @@ tellmesh-node llm-bridge models</code>Odśwież agenta. W OQLLM połącz konto T
   },
   "binding": {
     "schema": "wellmanifest.scope/binding/v1",
-    "scope": "scope://onitok.com/team/demo/desk/ola",
+    "scope": "scope://pagevm.com/team/demo/desk/ola",
     "identity": {
       "issuer": "https://personauth.com",
       "sub": "pa_aaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "custody": {
-      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "scope": "scope://pagevm.com/team/demo/desk/ola",
       "entry": "source",
       "field": "api_key",
       "origin": "https://tellmesh.com"
     },
     "runtime": {
-      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "scope": "scope://pagevm.com/team/demo/desk/ola",
       "vm_id": "laptop-01",
       "session_ref": "session://desktop/experiment-1"
     },
     "delivery": {
-      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "scope": "scope://pagevm.com/team/demo/desk/ola",
       "grant_id": "pre_0123456789abcdef",
-      "service_ref": "service://onitok.com/team/demo/desk/ola/onitok-asystent"
+      "service_ref": "service://pagevm.com/team/demo/desk/ola/pagevm-asystent"
     },
     "consumer": {
-      "scope": "scope://onitok.com/team/demo/desk/ola",
+      "scope": "scope://pagevm.com/team/demo/desk/ola",
       "operation": "proc://device/laptop-01/llm/chat/v1",
-      "model": "onitok-asystent:latest",
+      "model": "pagevm-asystent:latest",
       "exposure": "tenant-grant"
     }
   }
@@ -89,12 +89,12 @@ tellmesh-node llm-bridge models</code>Odśwież agenta. W OQLLM połącz konto T
 <p>Sesja trwa maksymalnie godzinę i obsługuje jedno żądanie naraz. Właściciel sekretu lokalnego agenta ma dostęp do adaptera z tego komputera. Żądania zewnętrzne przechodzą przez usługi OQLLM i TellMesh. Użytkownicy wysyłają treść do urządzenia, a odpowiedzi wracają tą samą drogą. Wagi pozostają lokalne. Nie umieszczaj poufnych danych w instrukcji.</p>
 </section>
 <section><h2>4. Wywołaj API po uzyskaniu dostępu</h2>
-<p>Użyj klucza API swojego konta OQLLM. Zastąp laptop-01 i onitok-asystent identyfikatorami widocznymi w Twoim katalogu. Nie wpisuj klucza bezpośrednio w polecenie.</p>
+<p>Użyj klucza API swojego konta OQLLM. Zastąp laptop-01 i pagevm-asystent identyfikatorami widocznymi w Twoim katalogu. Nie wpisuj klucza bezpośrednio w polecenie.</p>
 <code>curl https://api.oqllm.com/v1/chat/completions \
   -H "Authorization: Bearer $OQLLM_API_KEY" \
   -H "X-TellMesh-Token: $TELLMESH_CLI_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"model":"tellmesh/laptop-01/onitok-asystent:latest","messages":[{"role":"user","content":"Przywitaj się"}],"max_tokens":64,"stream":false}'</code>
+  -d '{"model":"tellmesh/laptop-01/pagevm-asystent:latest","messages":[{"role":"user","content":"Przywitaj się"}],"max_tokens":64,"stream":false}'</code>
 <p>Nagłówek X-TellMesh-Token przenosi token CLI TellMesh wywołującego. Możesz go pominąć, jeśli bramka ma skonfigurowane własne poświadczenie TellMesh. Używaj zaufanej bramki i przechowuj tokeny w menedżerze sekretów. W przypadku odmowy sprawdź odpowiedź bramki i oczekujące zgody właściciela. Inny użytkownik wymaga osobnego dostępu w OQLLM i uprawnień TellMesh. Sam adres modelu nie przyznaje uprawnień. Adapter obsługuje tekst bez strumieniowania, maksymalnie 128 tokenów odpowiedzi dla karty lub 512 dla Ollama.</p>
 <p>Wybierz „Zatrzymaj” w Desktop, aby wyłączyć lokalny dostęp. Następnie cofnij niepotrzebne zgody i udostępnienia. Przywróć poprzednią konfigurację agenta, jeśli z niej korzystasz.</p></section>
 </main></body></html>

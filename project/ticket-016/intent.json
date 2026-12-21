@@ -1,0 +1,35 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-016",
+  "summary": "Migrate Studio web client, desktop adapter, and tests from onitok.com to pagevm.com",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-016/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "app/README.md",
+    "app/build.py",
+    "app/desktop/__main__.py",
+    "app/desktop/authority.py",
+    "app/desktop/bridge.py",
+    "app/web/guide.html",
+    "app/web/index.html",
+    "app/web/licenses.txt",
+    "app/web/studio.js",
+    "tests/browser.py",
+    "tests/test_bridge.py",
+    "tests/test_scope.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

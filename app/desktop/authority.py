@@ -15,7 +15,7 @@ else:
     from wm_scope import assert_secret_free, parse_scope, validate_scope_binding
 
 ISSUER = "https://personauth.com"
-LOCAL = "scope://onitok.com/onitok/local"
+LOCAL = "scope://pagevm.com/pagevm/local"
 DENIED = "Brak zgodnej polityki, tożsamości PersonAuth lub aktywnej zgody TellMesh."
 
 
@@ -131,13 +131,13 @@ class Authority:
 
     def __init__(self, alias, model, key):
         try:
-            self.path = Path(os.environ["ONITOK_POLICY"])
+            self.path = Path(os.environ["PAGEVM_POLICY"])
             require(self.path.is_absolute())
             raw = self.read()
             self.fingerprint = hashlib.sha256(raw).digest()
             policy = json.loads(raw, object_pairs_hook=unique)
             parsed = validate(policy, alias, model, key)
-            require(parsed.uri == os.environ.get("ONITOK_SCOPE"))
+            require(parsed.uri == os.environ.get("PAGEVM_SCOPE"))
             self.scope = parsed.uri
             self.tenant = parsed.org
             self.digest = policy["model_sha256"]
@@ -171,9 +171,9 @@ class Authority:
                 action in self.actions
                 and hashlib.sha256(self.read()).digest() == self.fingerprint
             )
-            who = os.environ["ONITOK_PERSONAUTH_ACCESS_TOKEN"]
+            who = os.environ["PAGEVM_PERSONAUTH_ACCESS_TOKEN"]
             cli = os.environ["TELLMESH_CLI_TOKEN"]
-            client = os.environ["ONITOK_PERSONAUTH_CLIENT_ID"]
+            client = os.environ["PAGEVM_PERSONAUTH_CLIENT_ID"]
             require(who.startswith("pa_at_") and cli.startswith("hsc_") and client)
             user = read_json("personauth.com", "/oauth/userinfo", who)
             require(user["iss"] == ISSUER and user["sub"] == self.subject)
