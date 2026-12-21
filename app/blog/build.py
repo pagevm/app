@@ -133,11 +133,11 @@ def page(body, post=None):
 <link rel="stylesheet" href="blog.css"><link rel="icon" href="icon.svg"></head>
 <body><a class="skip" href="#tresc">Przejdź do treści</a>
 <header><div class="wrap bar">{LOGO}<nav aria-label="Główna">
-<a href="./#wpisy">Artykuły</a><a href="https://lab.pagevm.com/">Lab ↗</a>
+<a href="./#wpisy">Artykuły</a><a href="https://pagevm.com/">PageVM ↗</a><a href="https://lab.pagevm.com/">Lab ↗</a>
 <a href="https://download.pagevm.com/">Katalog ↗</a>{RSS}</nav>
 <a class="button" href="https://app.pagevm.com/">Otwórz Studio ↗</a></div></header>
 <main id="tresc" class="wrap">{body}</main>
-<footer><div class="wrap bar">{LOGO}<a href="https://app.pagevm.com/guide.html">Instrukcja Studio ↗</a>
+<footer><div class="wrap bar">{LOGO}<a href="https://pagevm.com/">PageVM ↗</a><a href="https://app.pagevm.com/guide.html">Instrukcja Studio ↗</a>
 <a href="https://lab.pagevm.com/">PageVM Lab ↗</a>{RSS}</div></footer></body></html>"""
 
 

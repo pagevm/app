@@ -78,6 +78,7 @@ def run(directory, public):
                         "app.pagevm.com",
                         "download.pagevm.com",
                         "lab.pagevm.com",
+                        "pagevm.com",
                     )
             for width in [320, 390, 768, 1024, 1440]:
                 page.set_viewport_size({"width": width, "height": 850})
