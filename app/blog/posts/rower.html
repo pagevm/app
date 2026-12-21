@@ -1,10 +1,10 @@
 <p>Wymyślmy prywatną wypożyczalnię. Każdy rower ma w niej krótki kod. Klient pyta o fioletowy, a katalog z numerami leży na naszym dysku. Jak przekazać modelowi tę jedną informację?</p>
-<p>W Onitok Lab uruchomiliśmy SmolLM2 135M Instruct dwa razy. Za pierwszym razem model zakończył generowanie bez tekstu. Za drugim otrzymał zdanie z notatki i odpowiedział <strong>R-17</strong>. Poniżej widać oba przebiegi.</p>
+<p>W PageVM Lab uruchomiliśmy SmolLM2 135M Instruct dwa razy. Za pierwszym razem model zakończył generowanie bez tekstu. Za drugim otrzymał zdanie z notatki i odpowiedział <strong>R-17</strong>. Poniżej widać oba przebiegi.</p>
 <figure><a href="rag.png"><img src="rag.png" alt="Porównanie prób w Lab. A bez tekstu, B z wynikiem R-17 i odszukanym zdaniem." width="880" height="432"></a>
 <figcaption>Ten sam plik GGUF, temperatura 0, limit 32 tokenów. Kliknij obraz, aby zobaczyć szczegóły.</figcaption></figure>
 <h2>Powtórz próbę na swoim komputerze</h2>
 <ol>
-<li>W <a href="https://download.onitok.com/">katalogu</a> wybierz SmolLM2 135M Instruct i „Otwórz w Lab”. Potwierdź pobranie. Pozostań przy CPU i WebAssembly.</li>
+<li>W <a href="https://download.pagevm.com/">katalogu</a> wybierz SmolLM2 135M Instruct i „Otwórz w Lab”. Potwierdź pobranie. Pozostań przy CPU i WebAssembly.</li>
 <li>Ustaw temperaturę na 0 i limit na 32. Otwórz „Źródła RAG”, wybierz „Przykład” i wyłącz RAG. Sprawdź treść pytania w polu wejściowym.</li>
 </ol>
 <pre lang="en">What is the code of the purple bicycle?</pre>
