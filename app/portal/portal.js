@@ -8,7 +8,7 @@ if (preview) {
     error.hidden = valid;
     results.hidden = !valid;
     const [org, project, workspace, handle, device, alias] = inputs.map(input => input.value);
-    const path = 'onitok.com/' + [org, project, workspace, handle].join('/');
+    const path = 'pagevm.com/' + [org, project, workspace, handle].join('/');
     const addresses = [
       'scope://' + path,
       'service://' + path + '/' + alias,

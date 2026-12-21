@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-if (!defined('ONITOK_VIEW')) {
+if (!defined('PAGEVM_VIEW')) {
     http_response_code(404);
     exit;
 }
@@ -12,8 +12,8 @@ function fields(string $action, string $csrf, string $scope = ''): void { ?>
 function entry(string $name, string $title, string $example, bool $demo = false): void {
     $alias = $name === 'alias'; ?>
 <label><?= $title ?><input <?= $demo ? 'id' : 'name' ?>="<?= $name ?>" required autocomplete="off"
-    pattern="(?!sk-)(?:<?= $alias ? 'onitok-' : '' ?>)[a-z0-9](?:[a-z0-9\-]{0,<?= $alias ? 35 : 61 ?>}[a-z0-9])?"
-    title="Małe litery łacińskie, cyfry i łączniki wewnątrz nazwy<?= $alias ? ', wymagany początek onitok-' : '' ?>"
+    pattern="(?!sk-)(?:<?= $alias ? 'pagevm-' : '' ?>)[a-z0-9](?:[a-z0-9\-]{0,<?= $alias ? 35 : 61 ?>}[a-z0-9])?"
+    title="Małe litery łacińskie, cyfry i łączniki wewnątrz nazwy<?= $alias ? ', wymagany początek pagevm-' : '' ?>"
     placeholder="<?= $example ?>" <?= $demo ? 'value="' . $example . '"' : '' ?>></label>
 <?php }
 function outputRow(string $title, string $value): void { ?>
@@ -24,14 +24,14 @@ function outputRow(string $title, string $value): void { ?>
 <html lang="pl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Onitok · Panel modeli</title>
+<title>PageVM · Panel modeli</title>
 <link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/portal.css">
 <script src="/portal.js" defer></script>
 </head>
 <body>
 <header><div class="wrap bar">
-<a class="brand" href="/"><img src="/icon.svg" width="36" height="36" alt="">onitok <span>konto</span></a>
-<nav><a href="https://app.onitok.com/">Studio ↗</a><a href="https://lab.onitok.com/">Lab ↗</a><a href="https://blog.onitok.com/">Blog ↗</a></nav>
+<a class="brand" href="/"><img src="/icon.svg" width="36" height="36" alt="">pagevm <span>konto</span></a>
+<nav><a href="https://app.pagevm.com/">Studio ↗</a><a href="https://lab.pagevm.com/">Lab ↗</a><a href="https://blog.pagevm.com/">Blog ↗</a></nav>
 <?php if ($account): ?>
 <form method="post"><?php fields('logout', $csrf) ?><button>Wyloguj</button></form>
 <?php elseif ($enabled): ?>
@@ -44,7 +44,7 @@ function outputRow(string $title, string $value): void { ?>
 <?php if (!$account): ?>
 <?php if ($enabled && $notice === 'expired'): ?>
 <aside role="alert">
-<strong>Minęło 5 minut na powrót do Onitok</strong>
+<strong>Minęło 5 minut na powrót do PageVM</strong>
 <p>Rozpocznij nową próbę. Jeśli sesja PersonAuth jest aktywna, kolejny kod może nie być potrzebny.</p>
 <form method="post" action="/"><?php fields('login', $csrf) ?><button class="primary">Ponów logowanie</button></form>
 </aside>
@@ -55,8 +55,8 @@ function outputRow(string $title, string $value): void { ?>
 <div><small>Panel modeli</small>
 <h1>Przygotuj adres<br>swojego modelu<span>.</span></h1>
 <p>Wpisz nazwy projektu, urządzenia i modelu. Skopiuj zakres do Studio i sprawdź, jak wywołasz model po udostępnieniu.</p>
-<a class="button primary" href="https://app.onitok.com/">Otwórz Studio ↗</a>
-<a class="guide" href="https://app.onitok.com/guide.html">Jak udostępnić model?</a>
+<a class="button primary" href="https://app.pagevm.com/">Otwórz Studio ↗</a>
+<a class="guide" href="https://app.pagevm.com/guide.html">Jak udostępnić model?</a>
 </div>
 <figure>
 <svg viewBox="0 0 456 212" role="img" aria-label="Droga zapytania od OQLLM przez TellMesh do modelu na twoim urządzeniu">
@@ -90,8 +90,8 @@ function outputRow(string $title, string $value): void { ?>
 <div class="pairs">
 <?php entry('org','Organizacja','team',true); entry('project','Projekt','demo',true);
 entry('workspace','Przestrzeń robocza','desk',true); entry('handle','Użytkownik','ola',true);
-entry('device','Urządzenie','laptop-01',true); entry('alias','Nazwa w API','onitok-asystent',true); ?>
-</div><p id="error" role="alert" hidden>Użyj małych liter a–z, cyfr i łączników między nimi. Nazwa w API zaczyna się od onitok-. Nie wpisuj kluczy.</p>
+entry('device','Urządzenie','laptop-01',true); entry('alias','Nazwa w API','pagevm-asystent',true); ?>
+</div><p id="error" role="alert" hidden>Użyj małych liter a–z, cyfr i łączników między nimi. Nazwa w API zaczyna się od pagevm-. Nie wpisuj kluczy.</p>
 </section>
 <section><h2><i>02</i>Podgląd adresów</h2>
 <div id="results" hidden>
@@ -125,7 +125,7 @@ entry('device','Urządzenie','laptop-01',true); entry('alias','Nazwa w API','oni
 <section><h2><i>02</i>Dodaj model</h2>
 <?php if ($scope): ?>
 <form method="post"><?php fields('add',$csrf,$scope) ?>
-<div class="pairs"><?php entry('alias','Nazwa w API','onitok-asystent'); entry('device','Urządzenie','laptop-01'); ?></div>
+<div class="pairs"><?php entry('alias','Nazwa w API','pagevm-asystent'); entry('device','Urządzenie','laptop-01'); ?></div>
 <label>SHA-256 modelu (opcjonalnie)<input name="digest" pattern="[0-9a-f]{64}" placeholder="64 znaki szesnastkowe"></label>
 <button class="primary">Zapisz w katalogu</button></form>
 <?php else: ?><p>Najpierw utwórz przestrzeń roboczą.</p><?php endif ?>
@@ -147,5 +147,5 @@ foreach ($model as $name => $value): ?><input type="hidden" name="<?= $name ?>" 
 <?php endforeach; endif; endif ?>
 </main>
 <footer class="wrap"><a href="https://tellmesh.com/login/permissions.html">Zarządzaj zgodami w TellMesh ↗</a>
-<a href="https://download.onitok.com/">Pobierz narzędzia ↗</a></footer>
+<a href="https://download.pagevm.com/">Pobierz narzędzia ↗</a></footer>
 </body></html>

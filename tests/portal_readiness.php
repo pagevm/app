@@ -58,7 +58,7 @@ function readiness(callable $get): array
         unset($_SESSION['pending']);
         $client = registration($get($url), $state);
     }
-    [$pageStatus, $html] = $get('https://user.onitok.com/');
+    [$pageStatus, $html] = $get('https://user.pagevm.com/');
     $form = 'unconfirmed';
     if ($pageStatus === 200) {
         if (str_contains($html, 'name="action" value="login"') && str_contains($html, 'name="csrf"')) {

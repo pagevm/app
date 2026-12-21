@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 const ISSUER = 'https://personauth.com';
-const CLIENT = 'onitok-com';
-const CALLBACK = 'https://user.onitok.com/callback.php';
+const CLIENT = 'pagevm-com';
+const CALLBACK = 'https://user.pagevm.com/callback.php';
 
 function provider(string $action, array $fields): array
 {

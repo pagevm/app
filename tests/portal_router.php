@@ -17,7 +17,7 @@ if ($path === '/authorize-test') {
     if (is_file($dir . '/expire-once')) {
         unlink($dir . '/expire-once');
         session_save_path($dir . '/sessions');
-        session_name('__Host-onitok');
+        session_name('__Host-pagevm');
         session_start(['cookie_secure' => 1, 'cookie_httponly' => 1, 'cookie_samesite' => 'Lax']);
         $_SESSION['pending'][2] = time() - 1;
         session_write_close();
