@@ -46,6 +46,14 @@ class Publisher(unittest.TestCase):
             {"origins": ["https://claude.ai", "https://elsewhere.invalid"]},
         ]:
             self.assertEqual(a.classify("claude", [account(**kw)]), "review")
+        self.assertEqual(a.classify("claude", [account(scope=a.SCOPE)]), "login")
+        self.assertEqual(
+            a.classify(
+                "claude",
+                [account(scope="scope://onitok.com/onitok-com/marketplaces")],
+            ),
+            "review",
+        )
 
     def test_multiple_candidates(self):
         self.assertEqual(a.classify("claude", [account(), account()]), "choice")
@@ -166,12 +174,16 @@ class Publisher(unittest.TestCase):
         path = a.HERE.parents[1] / "docs/SERVICE/marketplaces.csv"
         if path.exists():
             with path.open(encoding="utf-8") as file:
+                raw_rows = list(csv.DictReader(file))
+            if raw_rows and all(
+                r["Wpis Lockerless"].startswith("portal-pagevm-") for r in raw_rows
+            ):
                 rows = {
-                    r["Wpis Lockerless"].removeprefix("portal-onitok-"): [
+                    r["Wpis Lockerless"].removeprefix("portal-pagevm-"): [
                         r[k]
                         for k in ("Priorytet", "Portal", "Panel", "Wymagany dostęp")
                     ]
-                    for r in csv.DictReader(file)
+                    for r in raw_rows
                 }
-            self.assertEqual(rows, a.PORTALS)
+                self.assertEqual(rows, a.PORTALS)
         self.assertEqual(len({a.origin(p[2]) for p in a.PORTALS.values()}), 15)

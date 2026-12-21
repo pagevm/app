@@ -1,4 +1,4 @@
-# Konta wydawców Onitok i OQLLM
+# Konta wydawców PageVM i OQLLM
 
 Uruchom w prywatnym repozytorium z Pythonem 3.11+, Git, Lockerless CLI z aktywnym kontem, CoTutorial i Firefoksem. Sprawdź konto poleceniem `lockerless whoami`. Narzędzie korzysta z bieżącej konfiguracji skarbca.
 

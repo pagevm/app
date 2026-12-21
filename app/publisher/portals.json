@@ -2,14 +2,14 @@
   "github": [
     "P0",
     "GitHub",
-    "https://github.com/onitok-com",
+    "https://github.com/pagevm",
     "Właściciel organizacji lub opiekun wydania"
   ],
   "mcp": [
     "P0",
     "MCP Registry",
     "https://registry.modelcontextprotocol.io/",
-    "Kontrola domeny oqllm.com lub onitok.com albo przestrzeni GitHub"
+    "Kontrola domeny oqllm.com lub pagevm.com albo przestrzeni GitHub"
   ],
   "openai": [
     "P0",
