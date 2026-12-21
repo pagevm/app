@@ -3,13 +3,13 @@
   "schema": "wellmanifest.docs/document/v2",
   "id": "marketplaces",
   "kind": "service",
-  "version": 2,
+  "version": 3,
   "title": "Konta wydawców i aktualizacje integracji PageVM i OQLLM",
   "status": "proposed",
   "owner": "pagevm/app",
   "scope": "repository",
   "updated": "2026-12-21",
-  "source_revision": "a9d612b2f28182744c8c038352ae42d191c8b921",
+  "source_revision": "6f89cab09c1fe7bd49942902e86019ac667665b5",
   "priority": "P2",
   "evidence": ["repo://docs/SERVICE/marketplaces.csv", "repo://docs/SERVICE/lockerless-portals.json", "https://github.com/oqllm/oqllm/blob/a79557ac5bf4a4a1f460d36a0d58c0d5b10546e0/packages/cli/README.md"]
 }
@@ -49,6 +49,6 @@ Po imporcie podgląd powinien wykazać 15 pominiętych nazw i 0 nowych. Porówna
 <!-- docs:section risks -->
 ## Przed udostępnieniem
 
-16 grudnia 2026 oraz ponowna weryfikacja 21 grudnia 2026 pokazały, że anonimowa inicjalizacja https://api.oqllm.com/mcp daje HTTP 401 bez WWW-Authenticate, a obie ścieżki metadanych OAuth zwracają 404. Przed zgłoszeniem sprawdź wykrywanie konfiguracji, zgodę i odwołanie dostępu. Stały klucz API nie spełnia wymogów publicznej integracji zdalnej ChatGPT.
+21 grudnia 2026 po wdrożeniu [oqllm/api@0bb6941](https://github.com/oqllm/api/commit/0bb694130d57f4f15f2dc3b497df949cc96716f9) na `https://api.oqllm.com` obie ścieżki metadanych OAuth (`/.well-known/oauth-protected-resource` oraz `/.well-known/oauth-protected-resource/mcp`) zwracają HTTP 200 (`authorization_servers: ["https://personauth.com"]`), a anonimowe `POST https://api.oqllm.com/mcp` zwraca HTTP 401 z nagłówkiem `WWW-Authenticate: Bearer resource_metadata="https://api.oqllm.com/.well-known/oauth-protected-resource"`. Przed zgłoszeniem sprawdź jeszcze interaktywną zgodę OAuth i odwołanie dostępu, konto testowe, politykę prywatności oraz dostęp organizacji wydawcy. Stały klucz API nie spełnia wymogów publicznej integracji zdalnej ChatGPT.
 
 Zachowaj identyfikator oferty, poprzedni artefakt i zapis decyzji recenzenta. Wycofuj wadliwe wydanie przez panel wydawcy. Nie przesyłaj do katalogu prywatnych wag, kluczy ani danych użytkowników.
