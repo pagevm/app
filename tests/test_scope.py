@@ -18,7 +18,7 @@ else:
     from app.desktop import bridge
 
 authority = sys.modules[bridge.Authority.__module__]
-SCOPE = "scope://onitok.com/team/demo/desk/ola"
+SCOPE = "scope://pagevm.com/team/demo/desk/ola"
 SUB = "pa_" + "a" * 24
 DEVICE = "laptop-01"
 GRANT = "pre_0123456789abcdef"
@@ -53,7 +53,7 @@ def example(key, alias, digest, source="wasm"):
             "delivery": {
                 "scope": SCOPE,
                 "grant_id": GRANT,
-                "service_ref": "service://onitok.com/team/demo/desk/ola/" + alias,
+                "service_ref": "service://pagevm.com/team/demo/desk/ola/" + alias,
             },
             "consumer": {
                 "scope": SCOPE,
@@ -96,7 +96,7 @@ def providers(key, alias, digest, model="wasm"):
         if (host, path, token) == (
             "personauth.com",
             "/oauth/userinfo",
-            env["ONITOK_PERSONAUTH_ACCESS_TOKEN"],
+            env["PAGEVM_PERSONAUTH_ACCESS_TOKEN"],
         ):
             return user
         if (host, path, token) == (
@@ -111,10 +111,10 @@ def providers(key, alias, digest, model="wasm"):
         path = Path(temp) / "binding.json"
         path.write_text(json.dumps(policy))
         env = {
-            "ONITOK_POLICY": str(path),
-            "ONITOK_SCOPE": SCOPE,
-            "ONITOK_PERSONAUTH_ACCESS_TOKEN": "pa_at_" + secrets.token_hex(8),
-            "ONITOK_PERSONAUTH_CLIENT_ID": "test-app",
+            "PAGEVM_POLICY": str(path),
+            "PAGEVM_SCOPE": SCOPE,
+            "PAGEVM_PERSONAUTH_ACCESS_TOKEN": "pa_at_" + secrets.token_hex(8),
+            "PAGEVM_PERSONAUTH_CLIENT_ID": "test-app",
             "TELLMESH_CLI_TOKEN": "hsc_" + secrets.token_hex(8),
         }
         with (
@@ -127,7 +127,7 @@ def providers(key, alias, digest, model="wasm"):
 class ScopeTests(unittest.TestCase):
     def setUp(self):
         self.key = secrets.token_urlsafe(32)
-        self.alias = "onitok-test"
+        self.alias = "pagevm-test"
         self.digest = "a" * 64
         self.policy = example(self.key, self.alias, self.digest)
         self.args = self.alias, None, self.key
@@ -157,7 +157,7 @@ class ScopeTests(unittest.TestCase):
             (
                 "delivery",
                 "service_ref",
-                "service://onitok.com/team/demo/desk/onitok-test",
+                "service://pagevm.com/team/demo/desk/pagevm-test",
             ),
             ("identity", "issuer", "https://other.invalid"),
             ("identity", "sub", "local:test"),

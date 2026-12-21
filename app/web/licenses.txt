@@ -1,4 +1,4 @@
-Onitok Studio
+PageVM Studio
 Third-party runtime notices
 
 @wllama/wllama 4.1.0 · https://github.com/ngxson/wllama

@@ -53,7 +53,7 @@ def build(dest, archive):
         + base64.b64encode(gzip.compress(wasm, compresslevel=6, mtime=0))
         + b'";\n'
     )
-    bundle = dest / "onitok.pyz"
+    bundle = dest / "pagevm.pyz"
     with ZipFile(bundle, "w") as z:
         for name in (
             "__main__.py",
@@ -70,7 +70,7 @@ def build(dest, archive):
                 compress_type=ZIP_DEFLATED,
             )
     (dest / "SHA256SUMS.txt").write_text(
-        hashlib.sha256(bundle.read_bytes()).hexdigest() + "  onitok.pyz\n"
+        hashlib.sha256(bundle.read_bytes()).hexdigest() + "  pagevm.pyz\n"
     )
 
 

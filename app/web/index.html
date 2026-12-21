@@ -5,30 +5,30 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src blob: http://127.0.0.1:17433; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Onitok Studio · Własny model lokalny</title>
+<title>PageVM Studio · Własny model lokalny</title>
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="studio.css">
 <script type="module" src="studio.js"></script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="./"><img src="icon.svg" width="35" height="35" alt="">onitok <b>studio</b></a>
-<nav><a href="https://lab.onitok.com/">Lab ↗</a><a href="https://download.onitok.com/">Katalog ↗</a><a href="guide.html">Instrukcja</a></nav>
-<a href="onitok.pyz" class="button" download>↓ Desktop</a></div></header>
+<header><div class="wrap"><a class="brand" href="./"><img src="icon.svg" width="35" height="35" alt="">pagevm <b>studio</b></a>
+<nav><a href="https://lab.pagevm.com/">Lab ↗</a><a href="https://download.pagevm.com/">Katalog ↗</a><a href="guide.html">Instrukcja</a></nav>
+<a href="pagevm.pyz" class="button" download>↓ Desktop</a></div></header>
 <main class="wrap">
 <div class="intro"><div><small>STUDIO / 01</small><h1>Stwórz własny wariant modelu</h1>
 <p>Dobierz instrukcję i temperaturę. Zapisz profil, przetestuj odpowiedzi i zdecyduj, czy chcesz go udostępnić.</p></div>
 <span class="flag">● WebAssembly · CPU</span></div>
 <section>
 <label for="scope">Zakres pracy · WellManifest</label>
-<div class="row"><input id="scope" value="scope://onitok.com/onitok/local" maxlength="327" autocomplete="off" spellcheck="false"><button id="apply">Zastosuj</button></div>
-<p class="hint">Aktywny zakres <strong id="activeScope">scope://onitok.com/onitok/local</strong>. Zmiana zamyka model i czyści profil. Sam adres nie przyznaje uprawnień.</p>
+<div class="row"><input id="scope" value="scope://pagevm.com/pagevm/local" maxlength="327" autocomplete="off" spellcheck="false"><button id="apply">Zastosuj</button></div>
+<p class="hint">Aktywny zakres <strong id="activeScope">scope://pagevm.com/pagevm/local</strong>. Zmiana zamyka model i czyści profil. Sam adres nie przyznaje uprawnień.</p>
 </section>
 <div class="grid">
 <section class="editor"><h2><i>01</i> Profil modelu</h2>
 <div class="file"><div><strong id="model">Wybierz model bazowy</strong><small id="meta">GGUF v3 · do 768 MiB</small></div>
 <button id="pick">Otwórz GGUF</button><input id="file" type="file" accept=".gguf" hidden></div>
-<a class="hint" href="https://download.onitok.com/" target="_blank" rel="noreferrer">Pobierz model z katalogu ↗</a>
+<a class="hint" href="https://download.pagevm.com/" target="_blank" rel="noreferrer">Pobierz model z katalogu ↗</a>
 <label for="alias">Nazwa w API</label>
-<input id="alias" maxlength="44" value="onitok-asystent" autocomplete="off" spellcheck="false">
+<input id="alias" maxlength="44" value="pagevm-asystent" autocomplete="off" spellcheck="false">
 <label for="system">Instrukcja systemowa</label>
 <textarea id="system" maxlength="1200" rows="5" spellcheck="false">Odpowiadaj krótko po polsku.</textarea>
 <label for="temp">Temperatura <output id="temperature">0,3</output></label>
@@ -53,5 +53,5 @@
 <p id="error" role="alert" hidden></p>
 <section class="strip"><div><strong>Większy model na własnym komputerze?</strong><p>Desktop korzysta z lokalnej Ollama. Twórz modele i obsługuj zapytania bez otwartej karty.</p></div>
 <a class="button" href="guide.html#desktop">Instalacja Desktop →</a></section>
-</main><footer class="wrap">Onitok Studio · 0.1 <a href="licenses.txt">Licencje</a></footer>
+</main><footer class="wrap">PageVM Studio · 0.1 <a href="licenses.txt">Licencje</a></footer>
 </body></html>

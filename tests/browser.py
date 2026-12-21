@@ -65,7 +65,7 @@ def run(site, model):
         saved = Path(save.value.path())
         profile = json.loads(saved.read_text())
         assert profile["scope"] == SCOPE and profile["service_ref"].endswith(
-            "/ola/onitok-asystent"
+            "/ola/pagevm-asystent"
         )
         page.set_input_files(
             "#profile",
@@ -76,7 +76,7 @@ def run(site, model):
             },
         )
         expect(page.locator("#error")).to_contain_text("Niezgodny zakres")
-        page.fill("#alias", "onitok-other")
+        page.fill("#alias", "pagevm-other")
         page.set_input_files(
             "#profile",
             {

@@ -13,10 +13,10 @@ if __package__:
 else:
     from authority import Authority
 
-ORIGIN = "https://app.onitok.com"
+ORIGIN = "https://app.pagevm.com"
 PORT = 17433
 OLLAMA_PORT = 11434
-NAME = re.compile(r"onitok-[a-z0-9][a-z0-9-]{0,36}")
+NAME = re.compile(r"pagevm-[a-z0-9][a-z0-9-]{0,36}")
 
 
 def ollama(path, data=None):
@@ -104,7 +104,7 @@ class Session:
         if not NAME.fullmatch(alias) or not re.fullmatch(
             r"[A-Za-z0-9_-]{32,128}", token
         ):
-            raise ValueError("Wymagana nazwa onitok-… i klucz agenta (32–128 znaków).")
+            raise ValueError("Wymagana nazwa pagevm-… i klucz agenta (32–128 znaków).")
         self.alias, self.token, self.model = alias, token, model
         self.authority = Authority(alias, model, token)
         self.binding = {
@@ -368,7 +368,7 @@ class Handler(BaseHTTPRequestHandler):
                         {
                             "id": s.model_id,
                             "object": "model",
-                            "owned_by": "onitok",
+                            "owned_by": "pagevm",
                             **s.binding,
                         }
                     ],

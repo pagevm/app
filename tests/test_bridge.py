@@ -16,14 +16,14 @@ class BridgeTests(unittest.TestCase):
         auth = patch.object(bridge, "Authority")
         auth.start().return_value.configure_mock(
             scope="scope://d/o/p",
-            service="service://d/o/p/onitok-test",
+            service="service://d/o/p/pagevm-test",
             until=9999999999,
             digest="b" * 64,
         )
         self.addCleanup(auth.stop)
-        self.s = bridge.Session("onitok-test", self.key)
+        self.s = bridge.Session("pagevm-test", self.key)
         self.body = {
-            "model": "onitok-test:latest",
+            "model": "pagevm-test:latest",
             "messages": [{"role": "user", "content": "input"}],
         }
 
@@ -36,7 +36,7 @@ class BridgeTests(unittest.TestCase):
             self.s.code,
             {
                 **self.s.binding,
-                "model": "onitok-test",
+                "model": "pagevm-test",
                 "sha256": self.s.authority.digest,
             },
         )
@@ -54,7 +54,7 @@ class BridgeTests(unittest.TestCase):
                 self.s.code,
                 {
                     **self.s.binding,
-                    "model": "onitok-test",
+                    "model": "pagevm-test",
                     "sha256": self.s.authority.digest,
                 },
             )[0],
@@ -71,7 +71,7 @@ class BridgeTests(unittest.TestCase):
                 self.s.code,
                 {
                     **self.s.binding,
-                    "model": "onitok-test",
+                    "model": "pagevm-test",
                     "sha256": self.s.authority.digest,
                 },
             )[0],
@@ -121,11 +121,11 @@ class BridgeTests(unittest.TestCase):
             patch.object(
                 bridge,
                 "ollama",
-                return_value={"models": [{"name": "onitok-test:latest"}]},
+                return_value={"models": [{"name": "pagevm-test:latest"}]},
             ) as backend,
         ):
             with self.assertRaises(ValueError):
-                bridge.create("base", "onitok-test", "instruction", 0)
+                bridge.create("base", "pagevm-test", "instruction", 0)
             backend.assert_called_once_with("tags")
 
     def test_ollama_adapter(self):
@@ -196,4 +196,4 @@ class BridgeTests(unittest.TestCase):
             )[0],
             200,
         )
-        self.assertEqual(request(path, agent)[1]["data"][0]["id"], "onitok-test:latest")
+        self.assertEqual(request(path, agent)[1]["data"][0]["id"], "pagevm-test:latest")
