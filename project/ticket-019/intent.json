@@ -1,0 +1,33 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Add System One decision model support in Studio and publish decision models blog tutorial",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "app/blog/build.py",
+    "app/blog/images/decyzje.png",
+    "app/blog/images/decyzje.svg",
+    "app/blog/images/katalog.png",
+    "app/blog/posts/decyzje.html",
+    "app/blog/posts/plik.html",
+    "app/web/gguf.mjs",
+    "app/web/guide.html",
+    "app/web/index.html",
+    "app/web/studio.js"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}

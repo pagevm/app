@@ -17,8 +17,34 @@ function reference(){
 const el=id=>document.getElementById(id);
 const show=(id,msg)=>{el(id).textContent=msg;};
 const error=msg=>{el("error").hidden=!msg;show("error",msg);};
-let engine,digest="",busy=false,connection=null,abort;
+let engine,digest="",decisionModel=false,busy=false,connection=null,abort;
 const validName=/^pagevm-[a-z0-9][a-z0-9-]{0,36}$/;
+const DECISION_EXAMPLE=JSON.stringify({
+  state:"Klient zgłasza podwójne obciążenie karty w tym miesiącu i prosi o zwrot jednej płatności.",
+  questions:{
+    zwrot:{type:"noul",instructions:"Czy klient prosi o zwrot środków?"},
+    zespol:{type:"choice",instructions:"Który zespół powinien obsłużyć zgłoszenie?",criteria:{platnosci:"Rozliczenia i zwroty",wsparcie:"Błędy aplikacji",bezpieczenstwo:"Podejrzenie nadużycia"}},
+    pilnosc:{type:"score",instructions:"Jak pilna jest sprawa?",criteria:["Może poczekać","Na dziś","Blokuje klienta teraz"]}
+  }
+},null,2);
+function buildDecisionPayload(prompt,system){
+  try{
+    const parsed=JSON.parse(prompt);
+    if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)&&parsed.questions&&typeof parsed.questions==="object"&&!Array.isArray(parsed.questions)){
+      const state=typeof parsed.state==="string"?parsed.state:(parsed.state==null?"":JSON.stringify(parsed.state));
+      return {state,questions:parsed.questions};
+    }
+  }catch{/* Fallback: wrap plain text prompt + system context into a System One payload. */}
+  const state=(system.trim()?system.trim()+"\n\n":"")+prompt;
+  return {
+    state,
+    questions:{
+      wymagana_akcja:{type:"noul",instructions:"Czy tekst wymaga pilnej reakcji lub decyzji?"},
+      wydzwiek:{type:"choice",instructions:"Jaki jest wydźwięk wypowiedzi?",criteria:{pozytywny:"Pozytywny",neutralny:"Neutralny",negatywny:"Negatywny lub problemowy"}},
+      priorytet:{type:"score",instructions:"Jaki jest priorytet?",criteria:["Niski","Średni","Wysoki"]}
+    }
+  };
+}
 function controls(){
   for(const id of ["scope","apply","alias","system","temp","pick","save","load","prompt","code"]) el(id).disabled=busy||!!connection;
   reference();
@@ -45,7 +71,7 @@ el("apply").onclick=async()=>{
   if(next.uri===active||!confirm("Zamknąć model i wyczyścić niezapisany profil?"))return;
   busy=true;controls();
   if(engine)await engine.exit().catch(()=>{});
-  engine=null;digest="";el("meta").title="";active=next.uri;
+  engine=null;digest="";decisionModel=false;el("meta").title="";active=next.uri;
   for(const id of ["alias","system","temp","prompt"])el(id).value=el(id).defaultValue;
   el("code").value="";el("temp").oninput();
   show("activeScope",active);show("model","Wybierz model bazowy");show("meta","GGUF v3 · do 768 MiB");show("result","");
@@ -69,7 +95,7 @@ el("file").onchange=async e=>{
     const hash=await crypto.subtle.digest("SHA-256",await file.arrayBuffer());
     const checksum=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
     if(engine) await engine.exit().catch(()=>{});
-    engine=null;digest="";
+    engine=null;digest="";decisionModel=false;
     show("state","Ładuję WASM…");show("model","Ładowanie…");show("meta","");
     const bytes=Uint8Array.from(atob(binary),c=>c.charCodeAt(0));
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
@@ -78,11 +104,17 @@ el("file").onchange=async e=>{
       const noop=()=>{};
       next=new Wllama({default:url},{suppressNativeLog:true,logger:{log:noop,debug:noop,warn:noop,error:noop}});
       next.setCompat(null);
-      await next.loadModel([file],{n_ctx:512,n_batch:64,n_threads:1,n_parallel:1,n_gpu_layers:0,seed:42});
+      const loadOpts=meta.decision
+        ? {n_ctx:2048,n_batch:2048,n_ubatch:2048,n_threads:1,n_parallel:1,n_gpu_layers:0,seed:42}
+        : {n_ctx:512,n_batch:64,n_threads:1,n_parallel:1,n_gpu_layers:0,seed:42};
+      await next.loadModel([file],loadOpts);
     }finally{URL.revokeObjectURL(url);}
-    engine=next;digest=checksum;
-    el("meta").title=checksum;show("model",file.name);show("meta",meta.architecture+" · "+(file.size/1048576).toFixed(1)+" MiB · "+digest.slice(0,12));
-    show("result","Możesz wygenerować pierwszą odpowiedź.");
+    engine=next;digest=checksum;decisionModel=Boolean(meta.decision);
+    el("meta").title=checksum;show("model",file.name);
+    show("meta",[meta.architecture,meta.decisionType,(file.size/1048576).toFixed(1)+" MiB",digest.slice(0,12)].filter(Boolean).join(" · "));
+    if(decisionModel&&el("prompt").value===el("prompt").defaultValue)el("prompt").value=DECISION_EXAMPLE;
+    else if(!decisionModel&&el("prompt").value===DECISION_EXAMPLE)el("prompt").value=el("prompt").defaultValue;
+    show("result",decisionModel?"Model decyzyjny gotowy. Naciśnij „Generuj”, aby ocenić pytania System One.":"Możesz wygenerować pierwszą odpowiedź.");
   }catch{
     if(next)await next.exit().catch(()=>{});
     if(!engine){show("model","Wybierz model bazowy");show("meta","GGUF v3 · do 768 MiB");}
@@ -123,6 +155,18 @@ el("profile").onchange=async e=>{
 async function generate(prompt,limit,remote){
   const p=profile();
   if(!prompt.trim())throw new Error("Wpisz wiadomość.");
+  if(decisionModel){
+    const payload=buildDecisionPayload(prompt,p.system);
+    const controller=abort=new AbortController();
+    busy=true;controls();show("state",remote?"Zapytanie z agenta":"Ocena decyzji…");
+    try{
+      if(controller.signal.aborted)return "";
+      const res=await engine.createSystemOne(payload);
+      const answer=JSON.stringify(res,null,2);
+      if(!controller.signal.aborted&&!remote)show("result",answer);
+      return controller.signal.aborted?"":answer;
+    }finally{abort=null;busy=false;controls();ready();}
+  }
   const parts=p.system.trim()?[{role:"system",content:p.system}]:[];
   parts.push({role:"user",content:prompt});
   const template=engine.getChatTemplate();
@@ -151,7 +195,7 @@ el("run").onclick=async()=>{
   if(!engine||connection||busy)return;
   error("");show("result","");
   try{const answer=await generate(el("prompt").value,96,false);if(!answer)show("result","Koniec generowania.");}
-  catch(e){error(e.message==="Wpisz wiadomość."||e.message.startsWith("Użyj prefiksu")||e.message.startsWith("Za długie")?e.message:"Generacja przerwana.");}
+  catch(e){error(e.message==="Wpisz wiadomość."||e.message.startsWith("Użyj prefiksu")||e.message.startsWith("Za długie")?e.message:(decisionModel&&e?.message?e.message:"Generacja przerwana."));}
 };
 el("stop").onclick=()=>abort?.abort();
 

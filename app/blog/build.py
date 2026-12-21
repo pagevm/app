@@ -64,6 +64,17 @@ class Post:
 
 POSTS = [
     Post(
+        "modele-decyzyjne-w-przegladarce",
+        "decyzje",
+        "Modele decyzyjne",
+        "Modele decyzyjne poniżej 500 MB w przeglądarce",
+        "Jak uruchomić LiquidAI d1-omni 600M (System One), FunctionGemma i Qwen3 w PageVM Lab oraz Studio bez wysyłania danych na serwer.",
+        "decyzje.png",
+        "2026-12-21",
+        "Otwórz d1-omni w Lab",
+        "https://lab.pagevm.com/#model=d1-omni-600m",
+    ),
+    Post(
         "rag-fioletowy-rower",
         "rower",
         "Eksperyment",
