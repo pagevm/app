@@ -3,24 +3,24 @@
   "schema": "wellmanifest.docs/document/v2",
   "id": "marketplaces",
   "kind": "service",
-  "version": 1,
-  "title": "Konta wydawców i aktualizacje integracji Onitok i OQLLM",
+  "version": 2,
+  "title": "Konta wydawców i aktualizacje integracji PageVM i OQLLM",
   "status": "proposed",
-  "owner": "onitok-com/app",
+  "owner": "pagevm/app",
   "scope": "repository",
-  "updated": "2026-12-16",
-  "source_revision": "ccf155b99d222508f0ac7232d6abcf4876ed6c98",
+  "updated": "2026-12-21",
+  "source_revision": "a9d612b2f28182744c8c038352ae42d191c8b921",
   "priority": "P2",
   "evidence": ["repo://docs/SERVICE/marketplaces.csv", "repo://docs/SERVICE/lockerless-portals.json", "https://github.com/oqllm/oqllm/blob/a79557ac5bf4a4a1f460d36a0d58c0d5b10546e0/packages/cli/README.md"]
 }
 ---
 
-# Konta wydawców i aktualizacje integracji Onitok i OQLLM
+# Konta wydawców i aktualizacje integracji PageVM i OQLLM
 
 <!-- docs:section summary -->
 ## Cel i rezultat
 
-[Lista 15 paneli](marketplaces.csv) zawiera adresy, role, pierwsze zgłoszenia, aktualizacje i źródła. Zacznij od zdalnego MCP OQLLM. Studio Onitok i lokalne warianty modeli pozostają prywatne. Zapis adresu w Lockerless nie nadaje uprawnień wydawcy.
+[Lista 15 paneli](marketplaces.csv) zawiera adresy, role, pierwsze zgłoszenia, aktualizacje i źródła. Zacznij od zdalnego MCP OQLLM. Studio PageVM i lokalne warianty modeli pozostają prywatne. Zapis adresu w Lockerless nie nadaje uprawnień wydawcy.
 
 <!-- docs:section details -->
 ## Kolejność prac
@@ -32,12 +32,12 @@
 | P1 | VS Code i Open VSX | Przygotuj VSIX. Microsoft i Eclipse wymagają oddzielnych rejestracji. Sprawdź licencję i prawa do nazwy. |
 | P1 | [JetBrains](https://plugins.jetbrains.com/docs/marketplace/roles.html) i Cursor | JetBrains wymaga osobnego pluginu. Dla Cursor sprawdź warunki dostępu do źródła przed zgłoszeniem. |
 | P2 | Zapier, Make i Slack | Najpierw przetestuj prywatne akcje, zgodę użytkownika i cofanie dostępu. Przy zmianie uprawnień ponów wymaganą ocenę. |
-| P2 | n8n, npm i PyPI | Przy prywatnych repozytoriach korzystaj z HTTP Request w n8n. Weryfikacja węzła wymaga [publicznego repozytorium](https://docs.n8n.io/integrations/creating-nodes/build/reference/verification-guidelines/) i [potwierdzenia pochodzenia npm](https://docs.n8n.io/integrations/creating-nodes/deploy/submit-community-nodes/). PyPI służy do dystrybucji CLI. |
+| P2 | n8n, npm i PyPI | Przy prywatnych repozytoriach korzystaj z HTTP Request w n8n. Weryfikacja węzła wymaga [publicznego repozytorium](https://docs.n8n.io/integrations/creating-nodes/build/reference/verification-guidelines) i [potwierdzenia pochodzenia npm](https://docs.n8n.io/integrations/creating-nodes/deploy/submit-community-nodes/). PyPI służy do dystrybucji CLI. |
 
 <!-- docs:section validation -->
 ## Weryfikacja w Lockerless
 
-[Manifest](lockerless-portals.json) zawiera tylko publiczne adresy w polu url. Wpisy portal-onitok-* należą do zakresu scope://onitok.com/onitok-com/marketplaces. Sprawdź skarbiec i podgląd przed importem.
+[Manifest](lockerless-portals.json) zawiera tylko publiczne adresy w polu url. Wpisy portal-pagevm-* należą do zakresu scope://pagevm.com/pagevm/marketplaces. Sprawdź skarbiec i podgląd przed importem.
 
 ~~~sh
 lockerless import --file docs/SERVICE/lockerless-portals.json --dry-run
@@ -49,6 +49,6 @@ Po imporcie podgląd powinien wykazać 15 pominiętych nazw i 0 nowych. Porówna
 <!-- docs:section risks -->
 ## Przed udostępnieniem
 
-16 grudnia 2026 anonimowa inicjalizacja https://api.oqllm.com/mcp dała HTTP 401 bez WWW-Authenticate. Obie ścieżki metadanych OAuth zwróciły 404. Przed zgłoszeniem sprawdź wykrywanie konfiguracji, zgodę i odwołanie dostępu. Stały klucz API nie spełnia wymogów publicznej integracji zdalnej ChatGPT.
+16 grudnia 2026 oraz ponowna weryfikacja 21 grudnia 2026 pokazały, że anonimowa inicjalizacja https://api.oqllm.com/mcp daje HTTP 401 bez WWW-Authenticate, a obie ścieżki metadanych OAuth zwracają 404. Przed zgłoszeniem sprawdź wykrywanie konfiguracji, zgodę i odwołanie dostępu. Stały klucz API nie spełnia wymogów publicznej integracji zdalnej ChatGPT.
 
 Zachowaj identyfikator oferty, poprzedni artefakt i zapis decyzji recenzenta. Wycofuj wadliwe wydanie przez panel wydawcy. Nie przesyłaj do katalogu prywatnych wag, kluczy ani danych użytkowników.
